@@ -163,21 +163,37 @@ namespace JeiLangkung.Editor
             EditorSceneManager.SaveScene(scene, path);
         }
 
+        /// <summary>Build pengembangan Windows untuk pemeriksaan otomatis (--smoke-test dan --ritual-smoke).</summary>
         public static void BuildWindows()
+        {
+            string output = Build(BuildTarget.StandaloneWindows64, "../Builds/Windows/JeiLangkung.exe", BuildOptions.Development);
+            Debug.Log("BUILD_OK: " + output);
+        }
+
+        /// <summary>Build rilis untuk itch.io: Windows 64-bit dan macOS, tanpa mode pengembangan.</summary>
+        public static void BuildRelease()
+        {
+            string windows = Build(BuildTarget.StandaloneWindows64, "../Builds/Release/Windows/JeiLangkung.exe", BuildOptions.None);
+            string mac = Build(BuildTarget.StandaloneOSX, "../Builds/Release/macOS/JeiLangkung.app", BuildOptions.None);
+            Debug.Log("RELEASE_OK: " + windows + " | " + mac);
+        }
+
+        private static string Build(BuildTarget target, string path, BuildOptions options)
         {
             Setup();
             RitualSetup.Setup();
-            string output = Path.GetFullPath("../Builds/Windows/JeiLangkung.exe");
-            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            string output = Path.GetFullPath(path);
+            string folder = Path.GetDirectoryName(output);
+            Directory.CreateDirectory(folder);
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { MenuPath, StoryPath, RitualSetup.ScenePath },
                 locationPathName = output,
-                target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.Development
+                target = target,
+                options = options
             });
             if (report.summary.result != BuildResult.Succeeded) throw new System.Exception("Build gagal: " + report.summary.result);
-            string licenses = Path.Combine(Path.GetDirectoryName(output), "Licenses");
+            string licenses = Path.Combine(folder, "Licenses");
             Directory.CreateDirectory(licenses);
             foreach (string license in Directory.GetFiles(Root + "/Art/Fonts", "*-OFL.txt"))
                 File.Copy(license, Path.Combine(licenses, Path.GetFileName(license)), true);
@@ -187,9 +203,25 @@ namespace JeiLangkung.Editor
             if (File.Exists(emojiNotice)) File.Copy(emojiNotice, Path.Combine(licenses, "EmojiOne Attribution.txt"), true);
             string packageRoot = Directory.GetDirectories("Library/PackageCache", "com.unity.ugui@*").First();
             File.Copy(Path.Combine(packageRoot, "LICENSE.md"), Path.Combine(licenses, "uGUI-LICENSE.md"), true);
-            File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "CARA-BERMAIN.txt"),
-                "JEILANGKUNG - DIKALA MALAM, MASA KELAM\n\nJalankan JeiLangkung.exe. Semua file pendamping harus tetap berada di folder yang sama.\n\nTokoh: Raka (kamu), Ayu, dan Dimas. Satu malam di kos Km 15, dari pukul 21.00 sampai Subuh.\n\nScene 1: Spasi atau klik untuk lanjut dialog. 1: laptop. 2: catatan. E: HP/senter. Esc: jeda. Setelah Bersambung, pilih Lanjut ke ritual.\n\nRitual (Babak 2 sampai 4): Spasi atau klik untuk lanjut, menyalakan lilin, dan bertanya. Pensil bergerak sendiri ke YA atau TIDAK. Saat boneka meronta, geser genggaman dengan A/D, panah kiri/kanan, atau mouse supaya kepala boneka tetap di dalamnya. Cabut jarum: arahkan mouse ke jarum lalu tahan klik, atau pilih dengan A/D lalu tahan Spasi. Saat ada pilihan, tekan 1 atau 2.\n\nSetiap babak memakai empat lilin baru yang terbakar bergiliran; genggaman lepas mempercepat lilin. Perhatikan HP, tulisan pensil, dan bayangan di dinding.\n\nAkhir: lilin terakhir padam (jumpscare), ritual tidak ditutup (TINGGAL), atau bertahan sampai Subuh. Setelah akhir buruk, Ulangi babak memulai lagi dari awal babak itu.\n\nPengaturan volume ada di Options pada menu. Redup halus (pause) mengurangi kedip, kilatan, grain, dan guncangan.\n\nVisual, angka waktu, dan dialog masih sementara. Isi buku catatan dan kalimat perpisahan menunggu tim. Lisensi font dan resource terdapat di folder Licenses.\n");
-            Debug.Log("BUILD_OK: " + output);
+            File.WriteAllText(Path.Combine(folder, "CARA-BERMAIN.txt"), HowToPlay);
+            return output;
         }
+
+        private const string HowToPlay =
+            "JEILANGKUNG - DIKALA MALAM, MASA KELAM\n\n" +
+            "Cerita fiksi horor budaya lokal. Memuat gelap total, cahaya berkedip, jumpscare dengan kilatan, dan suara keras. " +
+            "Redup halus di menu jeda (Esc) mengurangi kedip, kilatan, dan guncangan.\n\n" +
+            "Windows: jalankan JeiLangkung.exe; semua file pendamping harus tetap di folder yang sama. macOS: buka JeiLangkung.app " +
+            "(klik kanan lalu Open bila macOS menolak aplikasi dari pengembang tak dikenal).\n\n" +
+            "Tokoh: Raka (kamu), Ayu, dan Dimas. Satu malam di kos Km 15, Balikpapan, dari pukul 20.00 sampai Subuh.\n\n" +
+            "Kontrol umum: Spasi, Enter, atau klik untuk lanjut. Esc untuk jeda. Tombol di panel kanan juga bisa diklik.\n" +
+            "Scene 1: E untuk membuka dan menyimpan HP, lalu menyalakan lilin. Klik mainan di rak untuk mencari kertas. " +
+            "Panah atas atau Enter untuk naik ke meja ritual.\n" +
+            "Ritual: klik lilin atau tombol Tekan untuk menyalakan lilin. Tombol Bicara untuk bertanya; pensil bergerak sendiri. " +
+            "Panah bawah untuk melihat kamar dan mencari kertas petunjuk di rak, panah atas untuk kembali ke meja. " +
+            "Saat boneka meronta, A/D, panah kiri/kanan, atau mouse menjaga kepalanya di dalam genggaman. " +
+            "Cabut jarum: arahkan mouse lalu tahan klik, atau pilih dengan A/D lalu tahan Spasi. Pilihan: tekan 1 atau 2.\n\n" +
+            "Lilin besar di samping papan adalah sisa waktu. Tiap babak lilinnya makin pendek.\n\n" +
+            "Lisensi font dan pustaka ada di folder Licenses.\n";
     }
 }
