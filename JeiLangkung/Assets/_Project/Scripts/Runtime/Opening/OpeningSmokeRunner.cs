@@ -89,11 +89,11 @@ namespace JeiLangkung.Opening
             Click("CloseSettings");
             Click("Open");
             yield return new WaitForSecondsRealtime(.4f);
-            yield return Capture("03-kos");
-            for (int i = 0; i < 3; i++) { Click("Next"); yield return null; }
-            Click("Laptop"); yield return null;
-            Click("Notes"); yield return null;
-            Click("Phone");
+            yield return Capture("03-kamar-rak");
+            // Jumlah baris dialog diatur di OpeningConfig.
+            for (int i = 0; i < 16 && Controller.Flow.Stage == OpeningStage.Intro; i++) { Click("Next"); yield return null; }
+            Check(Controller.Flow.Stage == OpeningStage.Notification, "Dialog kamar selesai, HP bergetar");
+            Click("Phone"); yield return null;
             yield return Capture("04-phone");
             Click("ReadMessage"); yield return null;
             Click("Pause");
@@ -103,19 +103,28 @@ namespace JeiLangkung.Opening
             yield return new WaitForSecondsRealtime(3.5f);
             Check(Controller.Flow.Stage == OpeningStage.FindLight, "Pemadaman mencapai gelap");
             yield return Capture("05-blackout");
-            Click("Flashlight"); yield return null;
-            yield return Capture("06-flashlight");
-            for (int i = 0; i < 4; i++) { Click("Next"); yield return null; }
+            Click("Light"); yield return null;
+            yield return Capture("06-jendela");
+            for (int i = 0; i < 16 && Controller.Flow.Stage == OpeningStage.Window; i++) { Click("Next"); yield return null; }
+            yield return Capture("07-belajar");
+            for (int i = 0; i < 16 && Controller.Flow.Stage == OpeningStage.Aftermath; i++) { Click("Next"); yield return null; }
+            Check(Controller.Flow.Stage == OpeningStage.Search, "Mencari kertas di rak");
+            Controller.Search(0); yield return null;
+            Check(Controller.Flow.Stage == OpeningStage.Search, "Mainan yang salah tidak menyimpan kertas");
+            Controller.Search((int)JeiLangkung.Figma.ShelfItem.Boneka); yield return null;
+            Check(Controller.Flow.Stage == OpeningStage.Paper, "Kertas tata cara ditemukan di balik boneka");
+            yield return Capture("08-kertas");
+            Click("Next"); yield return null;
             Check(Controller.Flow.Stage == OpeningStage.Complete, "Scene 1 selesai");
-            yield return Capture("07-complete");
+            yield return Capture("09-complete");
             Click("Replay"); yield return null; yield return null;
             Check(Controller.Flow.Stage == OpeningStage.Intro && !Controller.Flow.MessageOpened, "Main ulang mereset sesi");
             Click("Pause"); Click("PauseMenu"); yield return null; yield return null;
             Check(SceneManager.GetActiveScene().name == OpeningController.MenuScene, "Kembali ke menu");
             Screen.SetResolution(1024, 768, FullScreenMode.Windowed);
             yield return new WaitForSecondsRealtime(.7f);
-            yield return Capture("08-menu-4x3");
-            if (!failed) File.AppendAllText(Path.Combine(output, "report.txt"), "PASS: menu, settings, assignment, notification, pause, blackout, flashlight, ending, replay, return menu, resize.\n");
+            yield return Capture("10-menu-4x3");
+            if (!failed) File.AppendAllText(Path.Combine(output, "report.txt"), "PASS: menu, settings, kamar, HP, pause, padam, lilin, jendela, belajar, cari kertas, akhir, replay, return menu, resize.\n");
             Application.Quit(failed ? 1 : 0);
         }
     }

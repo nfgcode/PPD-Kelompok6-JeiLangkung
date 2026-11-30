@@ -4,7 +4,7 @@ Dokumen kebutuhan produk untuk game JeiLangkung, Kelompok 6, mata kuliah Pemrogr
 
 ## 1. Ringkasan
 
-JeiLangkung adalah game horor ritual 2D dengan judul cerita **Dikala Malam, Masa Kelam**. Kilo 15, Balikpapan, gelap total tanpa kabar kapan listrik menyala. Empat mahasiswa di kamar kos memanggil Jelangkung untuk bertanya: "Apakah lampu akan menyala malam ini?" Jawabannya selalu YA, sampai lilin terakhir padam.
+JeiLangkung adalah game horor ritual 2D dengan judul cerita **Dikala Malam, Masa Kelam**. Kilo 15, Balikpapan, gelap total tanpa kabar kapan listrik menyala. Tiga mahasiswa di kamar kos memanggil Jelangkung untuk bertanya: "Apakah lampu akan menyala malam ini?" Jawabannya selalu YA, sampai lilin terakhir padam.
 
 Tema: harapan yang tak kunjung usai. Menunggu lampu menyala sama seperti menunggu janji yang tidak ditepati. Penyebab pemadaman (kebijakan) disampaikan tersirat lewat HP dan grup chat warga, tanpa menyebut perusahaan atau tokoh nyata. Tema dikaitkan dengan SDG 7, 11, dan 13.
 
@@ -28,25 +28,28 @@ Tema: harapan yang tak kunjung usai. Menunggu lampu menyala sama seperti menungg
 
 | Tokoh | Peran cerita | Peran gameplay |
 |---|---|---|
-| Raka (pemain) | Memegang Jelangkung | Bar genggaman dan jawaban YA/TIDAK |
-| Ayu | Tahu mantra dari neneknya | Petunjuk tata cara ritual |
-| Dimas | Anak teknik yang skeptis | Minigame puzzle (sekring, senter) |
-| Nisa | Paling penakut, memantau HP dan sinyal | Tokoh pertama yang "hilang" |
+| Raka (pemain) | Memegang Jelangkung; sudut pandang kamera | Keseimbangan boneka dan mencabut jarum |
+| Ayu | Tahu mantra dari neneknya | Membaca mantra, bertanya ke Jelangkung, memberi petunjuk ritual |
+| Dimas | Anak teknik yang skeptis | Reaksi dan komentar; ikut memegang boneka |
 | Si Penunggu | Arwah penghuni lama kos yang tidak pernah dipulangkan; hidup dari harapan orang lain, karena itu selalu menjawab YA | Mata merah, tulisan pensil sendiri, jumpscare |
+
+Sejak 10 November 2026 pemeran hanya tiga tokoh: Raka, Ayu, dan Dimas. Nisa dihapus.
 
 ## 5. Alur cerita
 
 | Scene | Isi | Mekanik | Status |
 |---|---|---|---|
-| 1 Kilo 15 Padam | Empat mahasiswa mengerjakan tugas, kabar pemadaman di grup warga, lampu padam | Periksa laptop dan catatan, buka HP, senter HP | Prototype dapat dimainkan |
-| 2 Datang Tak Dijemput | Lilin dinyalakan, mantra, Jelangkung "masuk", dua pertanyaan dijawab YA | Empat lilin sebagai waktu, bar genggaman, YA/TIDAK, tanda horor kecil | Prototype dapat dimainkan |
-| 3 Harapan Tak Kunjung Usai | Pemadaman diperpanjang, Nisa hilang, pesan dari nomornya, pensil menulis "BELUM... TUNGGU", buku catatan penghuni lama | Puzzle Dimas, lilin cepat meredup, jawaban saling bertentangan | Belum dibuat |
-| 4 Pulang Tak Diantar | Menutup ritual sebelum lilin terakhir padam | Penutupan ritual, pemilihan ending | Belum dibuat |
+| 1 Kilo 15 Padam | Tiga mahasiswa mengerjakan tugas, gardu mendengung, notifikasi berita "kebijakan energi" dan grup warga "Info pemadaman: —", lampu padam, baterai menipis, Dimas menemukan boneka penghuni lama di lemari, keputusan bertanya ke Jelangkung | Periksa laptop dan catatan, buka HP, senter HP | Prototype dapat dimainkan |
+| 2 Datang Tak Dijemput | Lilin dinyalakan, mantra Ayu, "kamu ada di sini?", "kamu penghuni kos ini?", Raka bertanya "apakah lampu akan menyala malam ini?", semua dijawab YA; tanda kecil, boneka meronta, cabut 10 jarum. Lampu menyala sebagai harapan palsu: grup warga mengabarkan pemadaman diperpanjang, lalu lampu padam lagi | Empat lilin sebagai waktu, YA/TIDAK, keseimbangan boneka, cabut jarum, jumpscare ringan, chat HP | Prototype dapat dimainkan |
+| 3 Harapan Tak Kunjung Usai | Lilin cadangan; jawaban saling bertentangan (pulang YA, tinggal YA); pensil menulis "BELUM... TUNGGU"; ketukan pintu; chat warga tentang sosok berleher panjang di lorong; bayangan keempat di dinding; pintu terbuka dengan mata merah; buku catatan penghuni lama | Lilin lebih cepat habis, YA/TIDAK, keseimbangan lebih kuat, buku catatan | Prototype dapat dimainkan; isi buku catatan menunggu tim |
+| 4 Pulang Tak Diantar | Lilin terakhir; lengan bayangan keempat menjulur ke boneka; Dimas panik ingin melempar boneka; Ayu mengucapkan kalimat perpisahan; azan Subuh | Pilihan 1/2, keseimbangan terakhir, tiga ending | Prototype dapat dimainkan; kalimat perpisahan dan audio azan menunggu tim |
 
 **Ending:**
-1. Lilin terakhir padam: gelap total, mata merah, jumpscare. (Sudah ada di prototype Scene 2.)
-2. Ritual tidak ditutup atau entitas diusir kasar: pensil menulis "TINGGAL", jumpscare.
-3. Ending terbaik yang tetap pahit: ritual ditutup saat azan Subuh, lampu dan sinyal kembali, lalu semua HP bergetar: "pemadaman bergilir akan kembali dilaksanakan malam ini." Pensil bergerak sendiri ke YA. Kembali ke Malam 2.
+1. Lilin terakhir padam pada babak mana pun: gelap total, mata merah, jumpscare.
+2. Entitas diusir kasar (memilih "Lempar bonekanya" di Babak 4): pensil menulis "TINGGAL", lilin padam, jumpscare.
+3. Ending terbaik yang tetap pahit: bertahan sampai azan Subuh, lampu dan sinyal kembali, lalu HP bergetar: "pemadaman bergilir akan kembali dilaksanakan malam ini." Pensil bergerak sendiri ke YA. "Harapan tak kunjung usai." Pilihan Malam 2 memulai ritual lagi dari awal.
+
+Ketiga ending sudah ada di prototype. Lampu yang menyala setelah jarum tercabut bukan lagi akhir baik, melainkan harapan palsu (K-22). Setelah akhir buruk, "Ulangi babak" memulai lagi dari awal babak itu.
 
 ## 6. Kebutuhan fitur
 
@@ -57,26 +60,29 @@ Prioritas: **W** wajib untuk demo, **P** penting, **O** opsional.
 | F-01 | Menu judul: Open, pengaturan (volume, redup halus), keluar | W | Semua tombol bekerja dengan mouse dan keyboard; pengaturan tersimpan | Selesai |
 | F-02 | Scene 1: dialog, tugas laptop/catatan, HP, pemadaman, senter | W | Alur bisa diselesaikan; jeda menghentikan pemadaman | Selesai |
 | F-03 | Lilin sebagai batas waktu: empat lilin padam bergiliran, mulai sejak lilin pertama | W | Waktu berhenti saat jeda; lilin terakhir padam memicu ending 1 tepat sekali | Selesai (angka sementara) |
-| F-04 | Bar genggaman boneka gaya game memancing | W | Tahan Spasi/klik kiri menaikkan genggaman; pemain yang diam gagal; genggaman lepas mempercepat lilin | Selesai (angka sementara) |
-| F-05 | Pertanyaan YA/TIDAK dengan pensil bergerak di kertas | W | Jawaban mengikuti naskah; pertanyaan tidak bisa diulang saat pensil bergerak | Selesai |
-| F-06 | Tanda horor kecil gaya FNAF (air bergetar, api condong, HP bergetar, bayangan) | P | Tiap tanda muncul sekali pada momen naskahnya | Selesai untuk Scene 2 |
+| F-04 | Keseimbangan boneka dengan bar mendatar | W | A/D, panah, atau mouse menggeser genggaman tanpa inersia; tujuan rontaan ditandai lebih dulu; pemain yang diam gagal; genggaman lepas mempercepat lilin | Selesai (angka sementara) |
+| F-05 | Pertanyaan YA/TIDAK dengan pensil bergerak sendiri di kertas | W | Jawaban mengikuti naskah; pertanyaan tidak bisa diulang saat pensil bergerak | Selesai |
+| F-06 | Tanda horor kecil gaya FNAF (air bergetar, api condong, bayangan, boneka tersentak, ketukan, pintu terbuka, bayangan keempat, angin) | P | Tiap tanda muncul sekali pada momen naskahnya | Selesai untuk Babak 2 sampai 4 |
 | F-07 | Mantra dengan ritme | P | Bentuk input diputuskan (D-02), lalu dapat diselesaikan tanpa membaca panduan | Terbuka |
 | F-08 | Perawatan lilin | P | Pemain bisa memperpanjang lilin dengan biaya yang jelas | Terbuka (D-07) |
-| F-09 | HP sebagai monitor: chat warga, baterai, sinyal | P | Cek HP mengurangi baterai; pesan baru muncul sesuai alur | Sebagian (chat Scene 1) |
-| F-10 | Minigame puzzle Dimas (sekring/senter) | P | Bisa diselesaikan tanpa meninggalkan meja; gagal atau berhasil memengaruhi ritual | Belum |
-| F-11 | Penutupan ritual dan pemilihan ending 2 dan 3 | W | Setiap sesi memicu satu ending; prioritas bila waktu habis bersamaan sudah ditetapkan | Belum (D-09) |
+| F-09 | HP sebagai monitor: chat warga, baterai, sinyal | P | Cek HP mengurangi baterai; pesan baru muncul sesuai alur | Sebagian: chat muncul sesuai naskah dan baterai turun tiap dibuka; HP belum bisa dicek bebas |
+| F-10 | Minigame cabut 10 jarum dari boneka, tugas terakhir Babak 2 | W | Tahan untuk mencabut; satu cabutan memicu jumpscare ringan; semua tercabut sebelum lilin habis memicu lampu menyala (harapan palsu) | Selesai (angka sementara) |
+| F-11 | Penutupan ritual dan pemilihan ending 2 dan 3 | W | Setiap sesi memicu satu ending; prioritas bila waktu habis bersamaan sudah ditetapkan | Sebagian: tiga ending dapat dicapai; kalimat perpisahan yang benar menunggu tim (D-11) |
 | F-12 | Main ulang dan kembali ke menu tanpa sisa state | W | Lilin, genggaman, dan audio kembali ke awal | Selesai |
 | F-13 | Peringatan konten sebelum ritual | W | Tampil sebelum Scene 2 dan bisa dilewati | Selesai |
+| F-14 | Babak dan ulangi babak | P | Setiap babak diawali judul dan jam cerita serta memakai empat lilin baru; setelah akhir buruk pemain bisa mengulang dari awal babak itu dengan keadaan babak sebelumnya | Selesai (angka sementara) |
+| F-15 | Pensil menulis sendiri dan buku catatan penghuni lama | P | Huruf muncul tanpa input dan tetap di kertas; buku dibaca per halaman | Selesai; isi buku menunggu tim (D-11) |
 
 ## 7. Arah visual dan audio
 
 - 2D grayscale dalam satu ruangan sempit, dirender pada 480 x 270 dengan empat tingkat abu dan dither. Hanya api lilin (kuning) dan mata entitas (merah) yang berwarna. Cahaya layar HP putih keabu-abuan dan dingin.
+- Sejak 14 November 2026 (K-21): di luar cahaya lilin hitam pekat, dither berpita, grain film, vignette, kontur hitam pada tokoh, bayangan tokoh dan boneka di dinding yang ikut bergoyang dengan api, serta ekspresi takut yang naik tiap babak.
 - Kamera diam. Pemain tidak berjalan; memantau, merapal, dan bereaksi.
 - Referensi: Last Report, World of Horror, Manus Sors, The Long-Necked Woman, manga horor Junji Ito, dan workflow tim "pixel dari foto atau video".
 - Teks UI memakai font VT323 dengan panel bergaya komik retro.
 - Audio: dengung listrik yang melemah, jangkrik, angin, getar HP, goresan pensil, azan Subuh untuk ending, dan jumpscare. Prototype masih memakai suara prosedural.
 - Dialog dan chat memakai logat Balikpapan ("kah", "ih", "bah").
-- **Perlu revisi:** gaya 2D Scene 2 dan gambar tangan belum sesuai gambaran tim di FigJam. Arah final (foto jadi pixel, manga pixel, atau 1-bit) **Terbuka** (D-01).
+- Arah 2D grayscale empat abu yang dramatis dipilih pengguna pada 14 November 2026 (K-21). Konfirmasi tim untuk visual akhir dan kemungkinan 3D tetap tercatat di D-01.
 
 ## 8. Kebutuhan non-fungsional
 
@@ -103,18 +109,18 @@ Prioritas: **W** wajib untuk demo, **P** penting, **O** opsional.
 | D-04 | Awal ritual: dipilih tokoh atau perlengkapan muncul sendiri |
 | D-07 | Perawatan lilin dan kelanjutan waktu ke Scene 3 |
 | D-08 | Si Penunggu selalu YA, atau mood acak sesuai GDD; tanda saat entitas berbohong |
-| D-09 | Cara menutup ritual, prioritas ending, nasib Nisa, fungsi Malam 2 |
+| D-09 | Cara menutup ritual yang benar; apakah Malam 2 dimainkan atau hanya kembali ke awal ritual |
 | D-10 | Durasi demo, tenggat, dan pembagian kerja |
-| D-11 | Isi pesan Nisa, buku catatan, kalimat perpisahan |
+| D-11 | Isi buku catatan, kalimat perpisahan, tanda saat entitas berbohong, alasan jarum di boneka (pengganti adegan Nisa hilang sudah diputuskan: bayangan keempat, K-23) |
 | D-12 | Target perangkat demo (Windows, macOS, Web) |
 
 ## 11. Rencana kerja
 
 | Tahap | Hasil |
 |---|---|
-| 1 | Revisi visual Scene 2 sesuai FigJam, putuskan D-01 |
-| 2 | Scene 3: kabar diperpanjang, hilangnya Nisa, puzzle Dimas |
-| 3 | Scene 4: penutupan ritual dan tiga ending |
+| 1 | Visual 4 abu dramatis (K-21). Prototype selesai 14 November 2026; review tim |
+| 2 | Scene 3: kabar diperpanjang dan eskalasi dengan tiga tokoh. Prototype selesai 14 November 2026; isi buku catatan menunggu tim |
+| 3 | Scene 4: penutupan ritual dan tiga ending. Prototype selesai 14 November 2026; kalimat perpisahan dan audio azan menunggu tim |
 | 4 | Audio final, playtest, perbaikan, build demo |
 
 Pembagian tahap ke branch `gamedev-1` dan `gamedev-2` ditentukan tim. Alur branch dan instalasi ada di [README](README.md).

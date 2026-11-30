@@ -55,7 +55,7 @@ namespace JeiLangkung.Editor
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
-            AssetDatabase.SaveAssets();
+            AudioSetup.Assign();
             Debug.Log("Pembuka siap: FirstScreen dan Scene1_Kilo15. Scene yang sudah ada dipertahankan.");
             if (!Application.isBatchMode) EditorSceneManager.OpenScene(MenuPath);
         }
@@ -86,27 +86,18 @@ namespace JeiLangkung.Editor
         public static void RenderPreviews()
         {
             Setup();
-            OpeningConfig config = AssetDatabase.LoadAssetAtPath<OpeningConfig>(Root + "/Data/OpeningConfig.asset");
             string folder = Path.GetFullPath("../test-results/opening-preview");
             Directory.CreateDirectory(folder);
-            var renderer = new OpeningRenderer(config);
+            foreach (string old in Directory.GetFiles(folder, "*.png")) File.Delete(old);
+            var renderer = new OpeningRenderer();
             try
             {
-                void Kos(string name, OpeningLook look)
-                {
-                    renderer.RenderKos(1, look);
-                    RitualSetup.Save(renderer.Pixels, Path.Combine(folder, name + ".png"));
-                }
+                // Bayangan boneka di dinding menu memakai siluet frame sebelumnya.
+                renderer.RenderMenu(.95f, new OpeningLook());
                 renderer.RenderMenu(1, new OpeningLook());
                 RitualSetup.Save(renderer.Pixels, Path.Combine(folder, "01-menu.png"));
-                Kos("02-kos-raka", new OpeningLook { Lamp = 1, Speaker = "RAKA" });
-                Kos("03-kos-dimas-tugas", new OpeningLook { Lamp = 1, Speaker = "DIMAS", Pending = 3 });
-                Kos("04-kos-ayu", new OpeningLook { Lamp = 1, Speaker = "AYU" });
-                Kos("05-kos-nisa", new OpeningLook { Lamp = 1, Speaker = "NISA" });
-                Kos("06-meredup", new OpeningLook { Lamp = .35f, Speaker = "RAKA" });
-                Kos("07-gelap", new OpeningLook { Lamp = 0, Speaker = "RAKA" });
-                Kos("08-senter", new OpeningLook { Lamp = 0, Flashlight = true, Speaker = "NISA" });
-                Kos("09-jeda", new OpeningLook { Lamp = 1, Speaker = "RAKA", Dim = true });
+                renderer.RenderMenu(6, new OpeningLook());
+                RitualSetup.Save(renderer.Pixels, Path.Combine(folder, "02-menu-mata.png"));
                 Debug.Log("PREVIEW_OK: " + folder);
             }
             finally
@@ -115,29 +106,12 @@ namespace JeiLangkung.Editor
             }
         }
 
-        /// <summary>Mengisi font dan gambar gaya piksel yang masih kosong; isian yang sudah diubah tim dipertahankan.</summary>
+        /// <summary>Mengisi font yang masih kosong; isian yang sudah diubah tim dipertahankan.</summary>
         private static void FillPixelStyle(OpeningConfig config, TMP_FontAsset font)
         {
             var data = new SerializedObject(config);
-            void Fill(string property, Object value)
-            {
-                SerializedProperty field = data.FindProperty(property);
-                if (field.objectReferenceValue == null) field.objectReferenceValue = value;
-            }
-            Fill("pixelFont", font);
-            Fill("menuArt", PixelArtSetup.MenuArt());
-            Fill("kosArt", PixelArtSetup.KosArt());
-            SerializedProperty portraits = data.FindProperty("portraits");
-            if (portraits.arraySize == 0)
-            {
-                string[] speakers = { "RAKA", "AYU", "DIMAS", "NISA" };
-                portraits.arraySize = speakers.Length;
-                for (int i = 0; i < speakers.Length; i++)
-                {
-                    portraits.GetArrayElementAtIndex(i).FindPropertyRelative("speaker").stringValue = speakers[i];
-                    portraits.GetArrayElementAtIndex(i).FindPropertyRelative("image").objectReferenceValue = PixelArtSetup.Portrait(speakers[i]);
-                }
-            }
+            SerializedProperty field = data.FindProperty("pixelFont");
+            if (field.objectReferenceValue == null) field.objectReferenceValue = font;
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -214,7 +188,7 @@ namespace JeiLangkung.Editor
             string packageRoot = Directory.GetDirectories("Library/PackageCache", "com.unity.ugui@*").First();
             File.Copy(Path.Combine(packageRoot, "LICENSE.md"), Path.Combine(licenses, "uGUI-LICENSE.md"), true);
             File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "CARA-BERMAIN.txt"),
-                "JEILANGKUNG - MENU, SCENE 1, DAN SCENE 2\n\nJalankan JeiLangkung.exe. Semua file pendamping harus tetap berada di folder yang sama.\n\nScene 1: klik tombol untuk memilih. Spasi: lanjut dialog. 1: laptop. 2: catatan. E: HP/senter. Esc: jeda. Setelah Bersambung, pilih Lanjut ke ritual.\n\nScene 2: Spasi atau klik untuk lanjut, menyalakan lilin, dan bertanya. Saat boneka meronta, tahan Spasi atau klik kiri untuk mengangkat genggaman dan lepas untuk menurunkan; jaga ikon boneka di dalam genggaman sampai bar di sebelahnya penuh. Empat lilin terbakar bergiliran; genggaman lepas mempercepat lilin. Lilin terakhir padam berarti kalah.\n\nPengaturan volume ada di menu. Redup halus tersedia pada pause Scene 1 dan Scene 2.\n\nVisual, angka waktu, dan dialog masih sementara. Lisensi font dan resource terdapat di folder Licenses.\n");
+                "JEILANGKUNG - DIKALA MALAM, MASA KELAM\n\nJalankan JeiLangkung.exe. Semua file pendamping harus tetap berada di folder yang sama.\n\nTokoh: Raka (kamu), Ayu, dan Dimas. Satu malam di kos Km 15, dari pukul 21.00 sampai Subuh.\n\nScene 1: Spasi atau klik untuk lanjut dialog. 1: laptop. 2: catatan. E: HP/senter. Esc: jeda. Setelah Bersambung, pilih Lanjut ke ritual.\n\nRitual (Babak 2 sampai 4): Spasi atau klik untuk lanjut, menyalakan lilin, dan bertanya. Pensil bergerak sendiri ke YA atau TIDAK. Saat boneka meronta, geser genggaman dengan A/D, panah kiri/kanan, atau mouse supaya kepala boneka tetap di dalamnya. Cabut jarum: arahkan mouse ke jarum lalu tahan klik, atau pilih dengan A/D lalu tahan Spasi. Saat ada pilihan, tekan 1 atau 2.\n\nSetiap babak memakai empat lilin baru yang terbakar bergiliran; genggaman lepas mempercepat lilin. Perhatikan HP, tulisan pensil, dan bayangan di dinding.\n\nAkhir: lilin terakhir padam (jumpscare), ritual tidak ditutup (TINGGAL), atau bertahan sampai Subuh. Setelah akhir buruk, Ulangi babak memulai lagi dari awal babak itu.\n\nPengaturan volume ada di Options pada menu. Redup halus (pause) mengurangi kedip, kilatan, grain, dan guncangan.\n\nVisual, angka waktu, dan dialog masih sementara. Isi buku catatan dan kalimat perpisahan menunggu tim. Lisensi font dan resource terdapat di folder Licenses.\n");
             Debug.Log("BUILD_OK: " + output);
         }
     }

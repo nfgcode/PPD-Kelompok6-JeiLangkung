@@ -13,32 +13,84 @@ MonoBehaviour:
   m_Name: OpeningConfig
   m_EditorClassIdentifier: JeiLangkung.Runtime::JeiLangkung.Opening.OpeningConfig
   pixelFont: {fileID: 11400000, guid: 178ec11c3d23f5247bfb9f69b1c68533, type: 2}
-  menuArt: {fileID: 2800000, guid: c99fd2c4734a8f24297a68e578826a32, type: 3}
-  kosArt: {fileID: 2800000, guid: 982ab02a233d9eb4db2059d72601575b, type: 3}
-  portraits:
-  - speaker: RAKA
-    image: {fileID: 2800000, guid: fd9d1055de786b6448b5902e4c75a6b7, type: 3}
-  - speaker: AYU
-    image: {fileID: 2800000, guid: 66c5ac13d4f665a439e351d89be3015e, type: 3}
-  - speaker: DIMAS
-    image: {fileID: 2800000, guid: e96d56e115e830d4380216407e4056d1, type: 3}
-  - speaker: NISA
-    image: {fileID: 2800000, guid: 64c3d56f2fcf8d5499d21c80860d620e, type: 3}
   blackoutSeconds: 3
+  bridgeMusic: {fileID: 8300000, guid: 91aa526772068764cba252fc8346a428, type: 3}
+  bridgeVolume: 0.8
   intro:
   - speaker: RAKA
-    text: Jam sembilan lewat. Kalau bagian terakhir selesai, kita bisa pulang sebelum
-      terlalu malam.
+    text: Jam delapan. Kalau tugas ini selesai malam ini, besok kita bisa tidur sampai
+      siang.
+    mood: biasa
   - speaker: DIMAS
-    text: Data di laptop sudah masuk. Coba cocokkan lagi dengan catatan Ayu.
-  - speaker: NISA
-    text: Sampai jam berapa kah ini? WA-ku centang satu terus, ih.
+    text: Data di laptop sudah masuk. Tinggal cocokkan dengan catatan Ayu.
+    mood: biasa
+  - speaker: AYU
+    text: Pesanku centang satu terus, ih. Sinyal Km 15 memang begitu kah?
+    mood: bingung
+  - speaker: DIMAS
+    text: Dengar itu? Gardu di ujung gang mendengung dari tadi.
+    mood: biasa
+  - speaker: AYU
+    text: Kata nenekku, kalau gardu sudah bunyi begitu, sebentar lagi gelap.
+    mood: sedih
+  - speaker: RAKA
+    text: Jangan mulai cerita seram dulu, Yu. Tugasnya belum selesai.
+    mood: senang
+  noticeSender: Info Listrik Balikpapan
+  noticeText: 'Info untuk warga Balikpapan Utara: akan ada PEMADAMAN SEMENTARA di
+    sekitar wilayah Kilo 15. Mohon maaf atas ketidaknyamanan yang terjadi.'
+  window:
+  - speaker: RAKA
+    text: Ah, mati lampu lagi! Tugasnya dikumpul jam dua belas, ih.
+    mood: marah
+  - speaker: AYU
+    text: Sabar, Raka. Lilinnya cukup buat kita kerjakan sambil menunggu.
+    mood: biasa
+  - speaker: DIMAS
+    text: Satu gang padam semua. Infonya cuma pemadaman sementara. Sampai jam berapa,
+      tidak ada yang tahu.
+    mood: bingung
   aftermath:
   - speaker: DIMAS
-    text: Satu gang ikut padam. Ini bukan cuma lampu kamar kita.
-  - speaker: NISA
-    text: "Tadi dekat sekali dindingnya\u2026 kenapa sekarang terasa jauh?"
-  - speaker: AYU
-    text: Nenekku bilang, kalau gelap begini jangan main yang aneh-aneh.
+    text: Baterai laptop tinggal sedikit. Kalau begini terus, tugasnya tidak selesai.
+    mood: sedih
   - speaker: RAKA
-    text: Tetap di sini dulu. Kita cari penerangan bersama.
+    text: HP-ku juga tinggal separuh. Sinyal hilang-timbul.
+    mood: sedih
+  - speaker: AYU
+    text: Raka... boneka di rak itu. Tadi menghadap ke jendela, kan?
+    mood: kaget
+  - speaker: DIMAS
+    text: Itu boneka penghuni lama. Pemilik kos tidak pernah membuangnya.
+    mood: senang
+  - speaker: DIMAS
+    text: Kalau cuma mau tahu kapan lampu nyala, tanya Jelangkung saja. Nenekmu tahu
+      caranya kan, Yu?
+    mood: senang
+  - speaker: AYU
+    text: Jangan main-main, Dim. Kata nenek, Jelangkung cuma boleh dipanggil kalau
+      kita sanggup memulangkannya.
+    mood: marah
+  - speaker: RAKA
+    text: Ada kertas terselip di rak tadi. Coba kucari dulu.
+    mood: bingung
+  paperSlot: 3
+  paperText: 'TATA CARA (tulisan tangan, tintanya luntur)
+
+
+    1. Nyalakan empat
+    lilin di empat sudut kertas. Lilin harus tetap menyala sampai tamu dipulangkan.
+
+    2.
+    Pegang boneka bersama. Jangan lepaskan tangan sebelum ritual ditutup.
+
+    3.
+    Ucapkan: Jelangkung, jelangkung, di sini ada pesta kecil-kecilan. Datang tak
+    dijemput, pulang tak diantar.
+
+    4. Jangan bertanya hal yang sangat kau harapkan.
+
+    5.
+    Jangan meniup lilin sebelum tamu pergi.'
+  completeText: 'Tiga mahasiswa. Satu boneka. Satu pertanyaan: apakah lampu akan
+    menyala malam ini?'

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -121,6 +122,24 @@ namespace JeiLangkung.Pixel
             slider.value = value;
             slider.onValueChanged.AddListener(v => changed(v));
             return slider;
+        }
+
+        /// <summary>
+        /// Pesan chat satu per baris dengan format "Nama: isi" menjadi rich text: nama pengirim abu tua di atas isinya,
+        /// diberi jarak antarpesan.
+        /// </summary>
+        public static string Chat(string messages)
+        {
+            var text = new StringBuilder();
+            foreach (string raw in (messages ?? "").Replace("\r", "").Split('\n'))
+            {
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+                int colon = raw.IndexOf(':');
+                if (text.Length > 0) text.Append("\n\n");
+                if (colon > 0) text.Append("<color=#464646>").Append(raw.Substring(0, colon)).Append("</color>\n").Append(raw.Substring(colon + 1).Trim());
+                else text.Append(raw.Trim());
+            }
+            return text.ToString();
         }
 
         /// <summary>Posisi pointer layar dalam koordinat gambar 480 x 270.</summary>

@@ -11,6 +11,12 @@ namespace JeiLangkung.Pixel
         private TMP_Text label;
         private Image background;
         private string caption;
+        private float baseSize;
+        /// <summary>
+        /// Gaya tombol menu Figma: bidang abu tua dengan "&gt;" selalu tampil; tombol yang dipilih lebih terang dan tulisannya
+        /// lebih besar.
+        /// </summary>
+        public bool FigmaStyle { get; set; }
 
         public void Setup(TMP_Text text, Image image, string value)
         {
@@ -37,6 +43,15 @@ namespace JeiLangkung.Pixel
             base.DoStateTransition(state, instant);
             if (label == null || background == null) return;
             bool focused = state == SelectionState.Highlighted || state == SelectionState.Selected || state == SelectionState.Pressed;
+            if (FigmaStyle)
+            {
+                if (baseSize <= 0) baseSize = label.fontSize;
+                label.text = "> " + caption;
+                label.fontSize = focused ? baseSize * 1.35f : baseSize;
+                label.color = state == SelectionState.Disabled ? PixelPalette.Dark : Color.white;
+                background.color = state == SelectionState.Pressed ? new Color32(80, 80, 80, 255) : focused ? new Color32(58, 58, 58, 255) : new Color32(44, 44, 44, 255);
+                return;
+            }
             label.text = (focused ? "> " : "  ") + caption;
             label.color = state == SelectionState.Disabled ? PixelPalette.Dark : state == SelectionState.Pressed ? PixelPalette.Black : PixelPalette.White;
             background.color = state == SelectionState.Pressed ? PixelPalette.Light : focused ? PixelPalette.Dark : PixelPalette.Black;

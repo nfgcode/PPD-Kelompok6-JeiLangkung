@@ -14,128 +14,1166 @@ MonoBehaviour:
   m_EditorClassIdentifier: JeiLangkung.Runtime::JeiLangkung.Ritual.RitualConfig
   pixelFont: {fileID: 11400000, guid: 178ec11c3d23f5247bfb9f69b1c68533, type: 2}
   tuning:
-    secondsPerCandle: 50
+    secondsPerCandle: 30
+    candleDropPerChapter: 5
     slipPenaltySeconds: 12
+    answerSeconds: 3.6
+    writeSecondsPerLetter: 0.3
+    batteryStart: 46
+    batteryPerCheck: 9
     grip:
-      zoneSize: 0.27
-      lift: 3.1
-      gravity: 2.2
-      maxSpeed: 1.35
-      startProgress: 0.3
-      fillPerSecond: 0.22
-      drainPerSecond: 0.14
-      markerSpeed: 0.5
+      zoneSize: 0.34
+      moveSpeed: 1.2
+      followSpeed: 3.5
+      startProgress: 0.35
+      fillPerSecond: 0.14
+      drainPerSecond: 0.16
+      markerSpeed: 0.26
+      warnSeconds: 0.5
+    needles:
+      pullSeconds: 0.9
+      sinkPerSecond: 0.5
+      scareEarliest: 3
+      scareLatest: 7
+      scareSeconds: 1.6
+  warningTitle: Sebelum ritual dimulai
   contentWarning: 'JeiLangkung adalah cerita fiksi. Ritual Jelangkung di sini ditampilkan
     sebagai bagian dari cerita horor budaya lokal, bukan ajakan untuk mencobanya.
 
 
-    Babak
-    ini memuat gelap, cahaya berkedip, dan suara kejut.'
-  location: Kos Km 15, listrik padam
-  chapter: 'Babak 2: Datang Tak Dijemput'
-  completeText: 'Bersambung ke Babak 3: Harapan Tak Kunjung Usai.'
+    Permainan
+    ini memuat gelap total, cahaya berkedip, jumpscare dengan kilatan, dan suara
+    keras. Redup halus di menu jeda (Esc) mengurangi kedip, kilatan, grain, dan guncangan.'
+  location: Kos Km 15
+  dawnText: Harapan tak kunjung usai.
+  nextNightText: Malam 2. Pukul 21.00, lampu padam lagi.
   candlesOutText: Lilin terakhir padam.
+  banishedText: Ritual tidak ditutup. Ia TINGGAL.
+  music: {fileID: 8300000, guid: 40492e3cfed00ff439e1111d95f48319, type: 3}
+  musicVolume: 0.5
+  needleMusic: {fileID: 8300000, guid: 91aa526772068764cba252fc8346a428, type: 3}
+  needleMusicVolume: 0.7
+  jumpscareSound: {fileID: 8300000, guid: 8924c6aa916569c41b0c1eec10b3ba12, type: 3}
+  dawnSound: {fileID: 0}
   steps:
-  - kind: 0
-    speaker: Ayu
-    text: Kata nenekku, keempat lilin harus menyala dulu sebelum kita mulai.
+  - kind: 7
+    speaker: 21.24
+    text: 'Babak 2: Datang Tak Dijemput'
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Empat lilin dulu, di setiap sudut kertas. Jangan sampai padam sebelum dia
+      pulang.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 1
     speaker: 
     text: Nyalakan keempat lilin di sudut kertas.
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 0
-    speaker: Ayu
-    text: Pegang bonekanya bertiga. Apa pun yang terjadi, jangan dilepas.
+    speaker: Dimas
+    text: Kertasnya sudah kugaris. YA, TIDAK, dua pensil di tengah. Puas kah?
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Jangan bercanda di depan dia, Dim. Kita pegang tangannya. Raka, kamu jaga
+      kepalanya.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Aku cuma ingat mantra dari nenek. Ikuti saja, pelan-pelan.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 0
     speaker: Ayu
     text: Jelangkung, jelangkung, di sini ada pesta kecil-kecilan.
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 0
     speaker: Ayu
     text: Datang tak dijemput, pulang tak diantar.
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 10
+    speaker: 
+    text: ...
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 2.2
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Tidak ada apa-apa. Sudah kubilang, ini cuma permainan.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Kata kertas itu, satu per satu. Dan jangan tanya hal yang terlalu kita
+      harapkan.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 3
+    speaker: Ayu
+    text: Jelangkung... kamu ada di sini kah?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 5
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Bah... siapa yang gerakkan pensilnya? Raka, kamu kah?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Raka
+    text: Tanganku di kepala boneka dari tadi.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 4
     speaker: 
     text: 
     agitation: 0
     answer: 0
     sign: 0
-  - kind: 2
-    speaker: 
-    text: Boneka tiba-tiba berat dan meronta. Jaga boneka tetap di dalam genggaman
-      sampai ia tenang.
-    agitation: 0.5
-    answer: 0
-    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 0
-    speaker: Nisa
-    text: Dia... sudah datang kah?
+    speaker: Dimas
+    text: Airnya... bergetar sendiri.
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 3
-    speaker: Raka
-    text: Kamu ada di sini?
-    agitation: 0.3
+    speaker: Ayu
+    text: Kamu... penghuni kos ini kah?
+    agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 4
     speaker: 
     text: 
     agitation: 0
     answer: 0
     sign: 1
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 0
     speaker: Dimas
-    text: Bah, apinya miring semua. Padahal kipas mati.
+    text: Apinya miring semua. Padahal kipas mati.
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 0
     speaker: Dimas
-    text: Tanya yang penting, Rak.
+    text: Tanya soal lampu, Raka. Cuma itu yang kita mau tahu.
     agitation: 0
     answer: 0
     sign: 0
-  - kind: 4
-    speaker: 
-    text: 
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Di kertas itu tertulis jangan tanya yang terlalu kita harapkan...
     agitation: 0
     answer: 0
-    sign: 2
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Itu cuma kertas lama, Yu. Tanya saja.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 3
     speaker: Raka
     text: Apakah lampu akan menyala malam ini?
-    agitation: 0.7
-    answer: 0
-    sign: 0
-  - kind: 0
-    speaker: Nisa
-    text: Katanya menyala! Syukurlah...
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: YA, katanya. Kalian dengar? Sebentar lagi nyala.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 4
     speaker: 
     text: 
     agitation: 0
     answer: 0
     sign: 3
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
   - kind: 0
     speaker: Ayu
-    text: Jangan senang dulu. Dia belum kita antar pulang.
+    text: Jangan lihat jendela. Tetap pegang bonekanya.
     agitation: 0
     answer: 0
     sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 4
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 2
+    speaker: 
+    text: Boneka meronta! Jaga kepalanya tetap di dalam genggaman sampai ia tenang.
+    agitation: 0.5
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Ada jarum tertancap di badannya. Kata nenek, cabut semuanya supaya dia
+      bisa pulang.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Siapa yang tusuk boneka sebanyak ini...
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 6
+    speaker: 
+    text: Cabut kesepuluh jarum sebelum lilin habis.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Pulang... tak diantar.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 8
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: NYALA! Lampunya nyala! Sudah kubilang, kan?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Syukurlah... Tiup lilinnya, simpan buat nanti.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 11
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Raka
+    text: Tunggu. Bonekanya masih hangat.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 2
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 11
+    speaker: Warga Kos Km 15
+    text: 'Pak RT: Nyala kah di tempat kalian?
+
+      Bu Wati: Nyala sebentar ja,
+      Pak. Di sini sudah padam lagi.
+
+      Pesan diteruskan: PEMBERITAHUAN. Pemadaman
+      di wilayah Km 15 DIPERPANJANG sampai waktu yang belum dapat dipastikan.'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 9
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 10
+    speaker: 
+    text: Gelap total.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 2.6
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: ...Tidak. Tidak, tidak, tidak.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Dia bilang YA, Raka. Dia bilang lampunya menyala.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Raka
+    text: Kertas tadi... nomor lima. Jangan meniup lilin sebelum tamu pergi.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Kita melanggarnya. Dia masih di sini.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Jadi apa yang harus kita lakukan?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Pasti ada petunjuk lain. Raka, periksa rak sekali lagi.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 15
+    speaker: Turun ke kamar (panah bawah) dan periksa mainan di rak.
+    text: 'Di balik sangkar, tulisan tangan yang sama:
+
+
+      Bila lilin ditiup
+      sebelum tamu pergi, ia tidak pulang. Panggil lagi dengan lilin baru, lalu antar
+      dia pulang sebelum lilin terakhir padam.'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Lilin baru. Kita harus memulangkannya dengan benar. Ambil lilin cadangan.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 7
+    speaker: 23.47
+    text: 'Babak 3: Harapan Tak Kunjung Usai'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Lilin cadangan tinggal empat, lebih pendek. Nyalakan, cepat.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 1
+    speaker: 
+    text: Nyalakan lilin cadangan. Lilin ini lebih cepat habis.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 5
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Kenapa dia bilang YA kalau lampunya mati lagi?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Mungkin maksudnya nanti. Tanya lagi, Raka. Pelan-pelan.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 3
+    speaker: Raka
+    text: Lampu akan menyala lagi kah malam ini?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 3
+    speaker: Ayu
+    text: Kamu yang membuat lampunya padam kah?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: YA lagi. Semua dia jawab YA.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 3
+    speaker: Dimas
+    text: Kamu mau pulang kah?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 3
+    speaker: Dimas
+    text: ...Kamu mau tetap di sini?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Pulang, YA. Tinggal, YA. Dia cuma mau kita terus bertanya.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 12
+    speaker: 
+    text: BELUM... TUNGGU
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Pensilnya... menulis sendiri.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 6
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 10
+    speaker: 
+    text: Tok. Tok. Tok.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 1.8
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Jangan ada yang buka pintu.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 2
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 11
+    speaker: Warga Kos Km 15
+    text: 'Bu Wati: Ada yang jalan di lorong kos kah? Dari tadi bunyi langkah.
+
+      Pak
+      RT: Jangan keluar kamar dulu. Gelap sekali di luar.
+
+      Bu Wati: Tinggi
+      sekali orangnya, Pak. Lehernya...
+
+      Raka: Bu? (centang satu)'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Raka
+    text: Sinyal hilang. Baterai juga tinggal sedikit.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 5
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 10
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 2.4
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Raka... lihat dinding. Bayangan Ayu. Bayanganku. Boneka.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Kita bertiga. Kenapa bayangannya empat?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Lehernya... panjang sekali.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 2
+    speaker: 
+    text: Boneka meronta lebih keras! Jangan lepaskan kepalanya.
+    agitation: 0.62
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 7
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Pintunya... siapa yang buka?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Teko badut di rak itu... dari tadi ada yang berderak di dalamnya.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 15
+    speaker: Periksa teko badut di rak.
+    text: 'Buku catatan kecil penghuni lama, terselip di dalam teko:
+
+
+      Malam
+      kesembilan pemadaman. Kami bertanya kapan lampu menyala. Ia selalu menjawab
+      YA.
+
+      Kami terus bertanya. Ia terus tinggal.
+
+      Kutusuk boneka itu
+      dengan jarum supaya ia diam di dalamnya. Jangan cabut jarumnya.'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 4
+  - kind: 0
+    speaker: Ayu
+    text: Penghuni lama ini juga main Jelangkung waktu pemadaman panjang. Dia tidak
+      pernah dipulangkan.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Dan kita mencabut semua jarumnya. Sekarang dia lepas.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Kita harus memulangkannya dengan benar. Sebelum lilin terakhir.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 7
+    speaker: 04.12
+    text: 'Babak 4: Pulang Tak Diantar'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Ini lilin terakhir kita. Kalau padam sebelum dia pulang...
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 1
+    speaker: 
+    text: Nyalakan lilin terakhir.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 5
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Sebentar lagi Subuh. Kita tahan sampai azan.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 10
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Bayangan itu... tangannya ke boneka.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 3
+    speaker: Ayu
+    text: Kamu mau pulang sekarang kah?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: Dia bilang YA dari tadi! Kenapa tidak pulang-pulang?!
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Raka, aku tidak hafal kalimat perpisahannya. Pasti ada di rak juga.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 15
+    speaker: Cari kalimat perpisahannya di rak.
+    text: 'Di bawah kereta mainan, kertas terakhir:
+
+
+      Ucapkan sambil memegang
+      boneka: Pulanglah. Kami tidak meminta apa-apa lagi darimu.'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 1
+  - kind: 14
+    speaker: Dimas
+    text: Sudah! Lempar saja bonekanya ke luar, tiup semua lilinnya!
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: Tetap pegang, ikuti Ayu
+    refuse: Lempar bonekanya
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Jangan! Kalau diusir kasar, dia tidak akan pulang. Dia akan tinggal.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Pulanglah. Kami tidak meminta apa-apa lagi darimu.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 2
+    speaker: 
+    text: Tahan bonekanya sampai kalimat perpisahan selesai!
+    agitation: 0.58
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 8
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 12
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 10
+    speaker: 
+    text: Dari kejauhan, azan Subuh terdengar.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 3
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 8
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Ayu
+    text: Pulang... tak diantar.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 2
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 11
+    speaker: Warga Kos Km 15
+    text: 'Pak RT: Alhamdulillah, listrik sudah kembali, warga.
+
+      Pesan diteruskan:
+      Pemberitahuan: pemadaman bergilir akan kembali dilaksanakan malam ini.'
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 0
+    speaker: Dimas
+    text: ...Malam ini lagi?
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 4
+    speaker: 
+    text: 
+    agitation: 0
+    answer: 0
+    sign: 9
+    seconds: 0
+    accept: 
+    refuse: 
+    slot: 0
+  - kind: 10
+    speaker: 
+    text: Pensil bergerak sendiri. YA.
+    agitation: 0
+    answer: 0
+    sign: 0
+    seconds: 3.2
+    accept: 
+    refuse: 
+    slot: 0

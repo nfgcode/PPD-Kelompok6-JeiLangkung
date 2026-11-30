@@ -3,20 +3,23 @@ using UnityEngine;
 
 namespace JeiLangkung.Ritual
 {
-    /// <summary>Nilai sementara bar genggaman. Satuan posisi adalah tinggi bar (0 bawah, 1 atas).</summary>
+    /// <summary>Nilai sementara bar genggaman mendatar. Satuan posisi adalah lebar bar (0 kiri, 1 kanan).</summary>
     [Serializable]
     public sealed class GripTuning
     {
-        [Range(.1f, .6f)] public float zoneSize = .27f;
-        [Tooltip("Percepatan naik per detik saat tombol ditahan.")]
-        [Min(.1f)] public float lift = 3.1f;
-        [Tooltip("Percepatan turun per detik saat tombol dilepas.")]
-        [Min(.1f)] public float gravity = 2.2f;
-        [Min(.1f)] public float maxSpeed = 1.35f;
-        [Range(0, 1)] public float startProgress = .3f;
-        [Min(.01f)] public float fillPerSecond = .22f;
-        [Min(.01f)] public float drainPerSecond = .14f;
-        [Tooltip("Kecepatan rontaan boneka pada agitasi 0; agitasi 1 menambah 60%.")]
-        [Min(.05f)] public float markerSpeed = .5f;
+        [Tooltip("Lebar genggaman pada bar.")]
+        [Range(.1f, .6f)] public float zoneSize = .34f;
+        [Tooltip("Kecepatan genggaman per detik saat A/D atau panah ditahan. Tidak ada percepatan maupun luncuran.")]
+        [Min(.1f)] public float moveSpeed = 1.2f;
+        [Tooltip("Kecepatan genggaman mengejar posisi mouse per detik.")]
+        [Min(.1f)] public float followSpeed = 3.5f;
+        [Range(0, 1)] public float startProgress = .35f;
+        [Min(.01f)] public float fillPerSecond = .14f;
+        [Tooltip("Kemajuan berkurang secepat ini saat kepala boneka di luar genggaman; pemain yang diam akan kehilangan boneka.")]
+        [Min(.01f)] public float drainPerSecond = .16f;
+        [Tooltip("Kecepatan rontaan boneka pada agitasi 0; agitasi 1 menambah 50%.")]
+        [Min(.05f)] public float markerSpeed = .26f;
+        [Tooltip("Lama tanda arah rontaan berikutnya tampil sebelum boneka bergerak.")]
+        [Min(0)] public float warnSeconds = .5f;
     }
 }

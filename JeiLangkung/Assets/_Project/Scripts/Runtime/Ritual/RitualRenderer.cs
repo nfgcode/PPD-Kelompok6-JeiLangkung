@@ -6,45 +6,84 @@ using static JeiLangkung.Pixel.PixelPalette;
 namespace JeiLangkung.Ritual
 {
     /// <summary>
-    /// Meja ritual 480 x 270. Cahaya lilin dihitung per piksel lalu didither ke empat tingkat abu (konsep K-09).
-    /// Hanya api lilin dan mata entitas yang berwarna.
+    /// Meja ritual 480 x 270. Cahaya lilin dihitung per piksel, membentuk bayangan Ayu, Dimas, dan boneka di dinding,
+    /// lalu didither ke empat tingkat abu (K-09, K-21). Hanya api lilin dan mata entitas yang berwarna.
     /// </summary>
     public sealed class RitualRenderer : IDisposable
     {
-        public const int Width = 480, Height = 270, StripHeight = 12, PanelTop = 234;
+        public const int Width = 480, Height = 270, StripHeight = KosArt.StripHeight, PanelTop = 234;
         /// <summary>Alas lilin: dua di belakang kertas, dua di depan.</summary>
         public static readonly Vector2Int[] CandleBases = { new Vector2Int(138, 126), new Vector2Int(342, 126), new Vector2Int(132, 226), new Vector2Int(348, 226) };
-        /// <summary>Titik mulai pensil di persilangan garis, seperti sketsa storyboard Scene 2.</summary>
-        private static readonly Vector2 Start = new Vector2(240, 136);
-        private static readonly Vector2 YaWord = new Vector2(204, 153), TidakWord = new Vector2(277, 153);
-        private static readonly Rect Glass = new Rect(35, 27, 85, 50);
-        private static readonly Vector2 PhoneCenter = new Vector2(70, 204);
-        private const float LightRadius = 48, PhoneRadius = 26, BarX = 450, BarY = 92, BarHeight = 124;
-        /// <summary>Skala boneka dan jarak ujung pensil ke palang tangan (titik tumpu genggaman).</summary>
-        private const float DollScale = 1.25f, Reach = 56 * DollScale;
-
-        // Bagian boneka dalam koordinat lokal sebelum diskalakan; (0, 0) adalah ujung pensil, y negatif ke atas.
-        private static readonly float[] PencilTip = { 0, 1, 1.6f, -4, -1.6f, -4 };
-        private static readonly float[] PencilBody = { -1.6f, -4, 1.6f, -4, 1.6f, -20, -1.6f, -20 };
-        private static readonly float[] Stick = { -2, -19, 2, -19, 2, -24, -2, -24 };
-        /// <summary>Kain putih yang digantungkan pada palang, seperti baju.</summary>
-        private static readonly float[] Cloth = { -12, -64, 12, -64, 31, -59, 31, -52, 17, -51, 19, -22, -19, -22, -17, -51, -31, -52, -31, -59 };
-        private static readonly float[] Neck = { -2, -63, 2, -63, 2, -70, -2, -70 };
-        private static readonly float[] Head = BuildHead();
+        /// <summary>Titik silang garis kertas tempat dua pensil Charlie Charlie bertumpu, seperti sketsa storyboard Scene 2.</summary>
+        private static readonly Vector2 Cross = new Vector2(240, 158);
+        /// <summary>
+        /// Sudut pensil atas pada bidang kertas: 0 searah garis tegak. YA berada di kiri atas dan kanan bawah,
+        /// TIDAK di kanan atas dan kiri bawah, sehingga kedua ujung pensil selalu menunjuk jawaban yang sama.
+        /// </summary>
+        private const float YaAngle = -Mathf.PI / 4, TidakAngle = Mathf.PI / 4;
+        /// <summary>Kedalaman kertas tampak lebih pendek karena meja dilihat miring; panjang setengah pensil di bidang kertas.</summary>
+        private const float Foreshorten = .62f, PencilHalf = 42;
+        /// <summary>Baju Ayu terang dan baju Dimas gelap supaya keduanya terpisah dari dinding.</summary>
+        private const float AyuShirt = KosArt.AyuShirt, DimasShirt = KosArt.DimasShirt;
+        private static readonly Vector2 PhoneCenter = KosArt.PhoneCenter;
+        /// <summary>Ayu dan Dimas duduk di seberang meja; posisi kepala mereka.</summary>
+        private static readonly Vector2 AyuHead = KosArt.AyuHead, DimasHead = KosArt.DimasHead;
+        /// <summary>Lilin belakang menerangi dinding dan wajah dari bawah; lilin depan menerangi kertas.</summary>
+        private const float BackRadius = 100, FrontRadius = 60, PhoneRadius = 26;
+        /// <summary>Penguat cahaya lilin; wajah dan dinding dekat lilin terang, sisanya tetap jatuh ke hitam.</summary>
+        private const float CandleExposure = 1.25f;
+        /// <summary>Bayangan dinding: titik asal di antara nyala lilin belakang, pembesaran, dan kegelapan bayangan.</summary>
+        private static readonly Vector2 ShadowOrigin = new Vector2(240, 112);
+        private const float ShadowScale = 1.55f, ShadowDepth = .9f;
+        /// <summary>Kaki bayangan keempat di dinding: berdiri di balik bahu Dimas, lehernya menjulur di samping kepalanya.</summary>
+        private static readonly Vector2 PhantomFoot = new Vector2(318, 98);
+        /// <summary>Bar genggaman mendatar di tepi depan meja, di bawah kertas; satuan piksel gambar.</summary>
+        internal const int BarLeft = 160, BarRight = 320, BarTop = 219, BarBottom = 227;
+        /// <summary>Bola lampu kamar yang mati sejak pemadaman; menyala lagi saat listrik kembali.</summary>
+        private static readonly Vector2 Bulb = KosArt.Bulb;
+        /// <summary>Detik sejak lampu berubah sampai mulai berkedip, dan lama kedipan sebelum menyala atau padam tetap.</summary>
+        public const float LampDelay = .7f, LampFlicker = 1.1f;
+        /// <summary>Akhir diusir kasar: lama pensil menulis TINGGAL sebelum lilin padam dan kejutan dimulai.</summary>
+        public const float BanishPreroll = 3.4f;
+        /// <summary>Baris tulisan pensil di bawah kotak YA/TIDAK.</summary>
+        private const int WriteTop = 195;
+        /// <summary>
+        /// Pegas pensil atas: kekakuan saat ragu dan merayap, kekakuan saat berayun ke jawaban, dan rasio redaman.
+        /// Redaman di bawah 1 membuat pensil sedikit melewati jawaban lalu kembali, seperti benda yang bertumpu di satu titik.
+        /// </summary>
+        private const float CreepStiffness = 12, SwingStiffness = 70, Damping = .42f;
+        /// <summary>Skala boneka dan jarak titik acuan lokal (0, 0) di bawah garis tangan yang dipegang Ayu dan Dimas.</summary>
+        internal const float DollScale = 1, Reach = 56 * DollScale;
+        /// <summary>Tengah garis kedua tangan boneka di belakang kertas; boneka berayun di sekitar titik ini.</summary>
+        internal static readonly Vector2 Pivot = new Vector2(240, 66);
+        /// <summary>Satuan lokal boneka per piksel gambar sumber, dan tinggi titik acuan wajah dalam satuan lokal (y negatif ke atas).</summary>
+        internal const float DollPixel = .17f, FaceY = -69;
+        /// <summary>Titik acuan wajah boneka di layar saat diam.</summary>
+        public static Vector2 FaceAtRest => Pivot + new Vector2(0, Reach + FaceY * DollScale);
 
         private readonly PixelCanvas<float> albedo = new PixelCanvas<float>(Width, Height);
         private readonly PixelCanvas<float> work = new PixelCanvas<float>(Width, Height);
-        private readonly PixelCanvas<byte> ink = new PixelCanvas<byte>(Width, Height);
+        private readonly PixelCanvas<float> occluder = new PixelCanvas<float>(Width, Height);
+        private readonly PixelCanvas<float> phantom = new PixelCanvas<float>(Width, Height);
         private readonly PixelCanvas<Color32> frame = new PixelCanvas<Color32>(Width, Height);
+        private readonly float[] shadow = new float[Width * Height];
+        private readonly JumpscareRenderer scare = new JumpscareRenderer();
         private readonly float[][] candleLight = new float[RitualFlow.CandleCount][];
-        private readonly float[] phoneLight;
+        private readonly float[] phoneLight, lampLight;
         private readonly float[] intensity = new float[RitualFlow.CandleCount];
         private readonly float[] smokeStart = new float[RitualFlow.CandleCount];
         private readonly Vector2[] scratch = new Vector2[16];
-        private Vector2 tip, pivot, restTip, lastInk;
-        private float angle, answeredAt, eyesUntil, cos = 1, sin;
-        private int answeredCount;
-        private bool inking;
+        /// <summary>Kanvas tujuan gambar boneka dan lengan: albedo, atau siluet penghalang cahaya untuk bayangan.</summary>
+        private PixelCanvas<float> target;
+        private bool silhouette;
+        private Vector2 tip;
+        private DollSprite doll = DollSprite.Get(1);
+        private float angle, eyesUntil, cos = 1, sin;
+        private float charlieAngle, charlieVelocity, charlieRest, charlieFrom, charlieTurn;
+        private int answeredCount, charlieQuestion;
+        private bool pencilYaStarted;
+        /// <summary>Tengah kepala bayangan keempat pada frame ini, atau NaN bila tidak tampak.</summary>
+        private Vector2 phantomHead;
 
         public Texture2D Texture { get; }
         /// <summary>Piksel akhir dengan baris teratas di indeks 0.</summary>
@@ -53,55 +92,107 @@ namespace JeiLangkung.Ritual
         public RitualRenderer()
         {
             Texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false) { name = "Meja ritual", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            for (int i = 0; i < candleLight.Length; i++) candleLight[i] = LightMap(FlameOrigin(i), LightRadius);
-            phoneLight = LightMap(PhoneCenter, PhoneRadius);
+            for (int i = 0; i < candleLight.Length; i++) candleLight[i] = KosArt.LightMap(FlameOrigin(i), IsFront(i) ? FrontRadius : BackRadius);
+            phoneLight = KosArt.LightMap(PhoneCenter, PhoneRadius);
+            lampLight = KosArt.LightMap(Bulb, 190);
+            target = work;
             BuildRoom();
             Reset();
         }
 
         public void Reset()
         {
-            tip = restTip = Start;
-            pivot = Start - new Vector2(0, Reach);
+            tip = Pivot + new Vector2(0, Reach);
             angle = 0;
-            answeredAt = eyesUntil = -10;
+            eyesUntil = -10;
             answeredCount = 0;
-            inking = false;
-            Array.Clear(ink.Data, 0, ink.Data.Length);
+            charlieAngle = charlieVelocity = charlieRest = charlieFrom = charlieTurn = 0;
+            charlieQuestion = -1;
+            pencilYaStarted = false;
             for (int i = 0; i < smokeStart.Length; i++) smokeStart[i] = -1;
         }
 
         public void Render(RitualFlow flow, float time, float deltaTime, RitualView view)
         {
+            BeginFrame(time, view.ReducedFlicker);
             if (flow.Stage == RitualStage.Warning)
             {
                 frame.Fill(Black);
                 Upload();
                 return;
             }
-            bool dark = flow.Stage == RitualStage.CandlesOut;
-            UpdateDoll(flow, time, deltaTime);
+            float scareSeconds = ScareSeconds(flow, view);
+            bool dark = scareSeconds >= 0;
+            // Setelah sesaat gelap total, kejutan mengambil alih seluruh layar termasuk strip dan panel.
+            if (scareSeconds >= JumpscareTimeline.EyesOpen)
+            {
+                scare.Render(frame, scareSeconds, view.ReducedFlicker);
+                Upload();
+                return;
+            }
+            if (flow.Needles != null)
+            {
+                RenderCloseUp(flow, time, view);
+                return;
+            }
+            // Layar judul babak: gelap total, judul ditulis oleh UI di atasnya.
+            if (flow.Stage == RitualStage.Playing && flow.Step.kind == RitualStepKind.Chapter)
+            {
+                frame.Fill(Black);
+                Upload();
+                return;
+            }
+            bool banishing = flow.Stage == RitualStage.Banished && !dark;
+            UpdateDoll(flow, time, deltaTime, banishing);
+            float lamp = LampLevel(flow, view.ReducedFlicker);
             Array.Copy(albedo.Data, work.Data, albedo.Data.Length);
+            occluder.Fill(0);
+            phantom.Fill(0);
+            KosArt.DrawClock(work, ClockHours(flow));
+            KosArt.DrawPeople(work, occluder, Fear(flow, lamp));
+            float door = DoorOpening(flow);
+            if (door > 0) work.Rect(KosArt.DoorGap, 23, 2 + Mathf.RoundToInt(door * 9), 73, -1);
             DrawCandles(flow);
             DrawGlass(flow, time);
             float buzz = Buzz(flow);
             DrawPhone(buzz, time);
+            DrawPaperText(flow, view, banishing);
+            DrawCharliePencils();
             DrawDoll();
-            UpdateIntensity(flow, time, view.ReducedFlicker, dark);
-            // Saat semua lilin padam, ambien nol: sisa terang dither membentuk kisi titik yang terlihat buatan.
-            Shade(dark ? 0 : .03f, buzz > 0 ? .7f : 0);
-            DrawWindow(flow, time, dark);
+            UpdateIntensity(flow, time, view.ReducedFlicker, dark, banishing);
+            DrawPhantom(flow, time, lamp);
+            Vector2 origin = ShadowOrigin + new Vector2((intensity[1] - intensity[0]) * 8, 0);
+            KosArt.CastShadows(occluder.Data, phantom.Data, shadow, origin, ShadowScale, ShadowDepth);
+            // Saat semua lilin padam, ambien nol: gelap total.
+            Shade(dark ? 0 : lamp * .3f, buzz > 0 ? .7f : 0, lamp * .95f);
+            KosArt.Outline(frame, occluder.Data, StripHeight, KosArt.TableTop);
+            // Kilang di cakrawala tetap menyala walaupun kamar gelap; hanya hilang saat kejutan.
+            float dawnAge = flow.SignAge(RitualSign.Dawn);
+            KosArt.DrawWindow(frame, albedo, time, dark, flow.SignAge(RitualSign.WindowShadow), dawnAge < 0 ? 0 : Mathf.Clamp01(dawnAge / 6));
+            if (lamp > 0) KosArt.DrawBulb(frame, lamp, StripHeight);
             if (buzz > 0) DrawPhoneScreen(buzz, time);
-            if (!dark) DrawFlames(flow, time);
+            if (!dark) DrawFlames(flow, time, banishing);
             DrawSmoke(flow, time);
-            if (time < eyesUntil && !dark && Mathf.Repeat(time * 5, 1) < .7f) DrawDollEyes();
-            if (dark) DrawEyes(view);
+            float stare = flow.SignAge(RitualSign.DollStare);
+            bool eyes = (time < eyesUntil && Mathf.Repeat(time * 5, 1) < .7f) || (stare >= 0 && stare < .85f) || banishing;
+            if (eyes && !dark && lamp <= 0) DrawDollEyes();
+            if (door >= 1 && lamp <= 0 && !dark && Mathf.Repeat(time, 6.5f) < 2.6f && AnyCandle()) DrawDoorEyes();
+            if (!dark) DrawPhantomEyes(flow, time);
             DrawStrip(flow);
             frame.Rect(0, PanelTop, Width, Height - PanelTop, Black);
-            if (flow.Grip != null) DrawBar(flow.Grip, time);
+            if (flow.Grip != null) DrawBar(flow.Grip, time, view.Steer);
             if (flow.Stage == RitualStage.Playing && flow.Step.kind == RitualStepKind.LightCandles) DrawCandleFocus(flow, view.HoveredCandle);
             if (view.Paused) Dim(frame);
             Upload();
+        }
+
+        /// <summary>Detik dalam urutan kejutan, atau negatif bila belum gelap.</summary>
+        private static float ScareSeconds(RitualFlow flow, RitualView view)
+        {
+            if (view.OutSeconds < 0) return flow.Stage == RitualStage.CandlesOut ? 0 : -1;
+            if (flow.Stage == RitualStage.CandlesOut) return view.OutSeconds;
+            if (flow.Stage == RitualStage.Banished) return view.OutSeconds - BanishPreroll;
+            return -1;
         }
 
         public static Vector2 CandleTop(int candle, float wax)
@@ -113,6 +204,7 @@ namespace JeiLangkung.Ritual
         private static bool IsFront(int candle) => candle >= 2;
         private static int BodyHeight(int candle, float wax) => wax <= 0 ? 2 : Math.Max(3, Mathf.RoundToInt((IsFront(candle) ? 21 : 15) * wax));
         private static Vector2 FlameOrigin(int candle) => CandleTop(candle, .8f) + new Vector2(0, IsFront(candle) ? -4 : -3);
+        private bool AnyCandle() => intensity[0] + intensity[1] + intensity[2] + intensity[3] > 0;
 
         private void Upload()
         {
@@ -120,88 +212,71 @@ namespace JeiLangkung.Ritual
             Texture.Apply(false);
         }
 
-        private static float[] LightMap(Vector2 origin, float radius)
+        /// <summary>
+        /// Jam di dinding dan di strip status: jam babak ditambah waktu lilin yang berjalan, 15 kali lebih cepat supaya
+        /// malam terasa berlalu (Babak 4 berakhir menjelang Subuh).
+        /// </summary>
+        public static float ClockHours(RitualFlow flow)
         {
-            var map = new float[Width * Height];
-            float r2 = radius * radius;
-            for (int y = 0; y < Height; y++)
-                for (int x = 0; x < Width; x++)
-                {
-                    float dx = x + .5f - origin.x, dy = (y + .5f - origin.y) * 1.15f;
-                    map[y * Width + x] = 1.15f * r2 / (r2 + dx * dx + dy * dy);
-                }
-            return map;
+            float hours = 21.4f;
+            string clock = flow.Clock;
+            int dot = string.IsNullOrEmpty(clock) ? -1 : clock.IndexOf('.');
+            if (dot > 0 && int.TryParse(clock.Substring(0, dot), out int h) && int.TryParse(clock.Substring(dot + 1), out int m)) hours = h + m / 60f;
+            return (hours + flow.Candles.Elapsed * 15 / 3600f) % 24;
         }
 
-        private static float[] BuildHead()
+        /// <summary>Jam cerita sebagai teks, misalnya "23.52".</summary>
+        public static string ClockText(RitualFlow flow)
         {
-            var points = new float[28];
-            for (int i = 0; i < 14; i++)
-            {
-                float a = i / 14f * Mathf.PI * 2;
-                points[i * 2] = Mathf.Cos(a) * 14;
-                points[i * 2 + 1] = -80 + Mathf.Sin(a) * 12;
-            }
-            return points;
+            int minutes = Mathf.RoundToInt(ClockHours(flow) * 60);
+            return $"{minutes / 60 % 24:00}.{minutes % 60:00}";
+        }
+
+        /// <summary>Rasa takut Ayu dan Dimas: naik tiap babak dan saat bayangan keempat terlihat, turun sesaat ketika lampu menyala.</summary>
+        internal static float Fear(RitualFlow flow, float lamp)
+        {
+            float fear = flow.ChapterNumber <= 1 ? Mathf.Min(.4f, flow.Answers.Count * .2f) : flow.ChapterNumber == 2 ? .55f : .7f;
+            float shadowAge = flow.SignAge(RitualSign.FourthShadow);
+            if (shadowAge >= 0 && lamp < .5f) fear = Mathf.Max(fear, .9f);
+            if (flow.Stage == RitualStage.Banished) fear = 1;
+            if (lamp >= 1 && flow.Stage != RitualStage.Complete && flow.LampAge < 6) fear = 0;
+            return fear;
+        }
+
+        private static float DoorOpening(RitualFlow flow)
+        {
+            float age = flow.SignAge(RitualSign.DoorOpen);
+            return age < 0 ? 0 : Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / 3));
+        }
+
+        /// <summary>
+        /// Tahap boneka di meja: utuh sampai ia tersentak di Babak 2, retak bertambal sampai akhir Babak 3, tengkorak di
+        /// Babak 4, lalu utuh lagi setelah Subuh dan lampu menyala. Pergantian jatuh pada saat cahaya berkedip.
+        /// </summary>
+        public static int DollStage(RitualFlow flow)
+        {
+            if (flow.ChapterNumber >= 3) return flow.SignAge(RitualSign.Dawn) >= 0 && flow.Lamp ? 1 : 3;
+            if (flow.ChapterNumber == 2) return 2;
+            return flow.SignAge(RitualSign.DollStare) >= .3f ? 2 : 1;
         }
 
         private void BuildRoom()
         {
             PixelCanvas<float> c = albedo;
-            c.Fill(.07f);
-            for (int y = 0; y < 96; y++)
-                for (int x = 0; x < Width; x++)
-                    c.Data[y * Width + x] = .29f + (Mathf.PerlinNoise(x * .035f + 3, y * .07f) - .5f) * .11f - (y < 26 ? (26 - y) * .005f : 0);
-            c.Rect(0, 90, Width, 4, .21f);
-            // Jendela: kaca dibiarkan 0 supaya diisi langit malam setelah pencahayaan.
-            c.Rect(26, 82, 102, 3, .6f);
-            c.Rect(30, 22, 94, 60, .52f);
-            c.Rect((int)Glass.x, (int)Glass.y, (int)Glass.width, (int)Glass.height, 0);
-            c.Rect(76, 27, 3, 50, .52f);
-            c.Rect(35, 51, 85, 2, .52f);
-            for (int x = 120; x < 137; x++)
-                for (int y = 16; y < 94 + (x % 3); y++)
-                    c.Set(x, y, x % 3 == 0 ? .3f : .42f + (Mathf.PerlinNoise(x * .3f, y * .05f) - .5f) * .08f);
-            // Pintu sedikit terbuka; celahnya gelap pekat.
-            c.Rect(398, 18, 60, 78, .46f);
-            c.Rect(403, 23, 50, 73, .24f);
-            c.Rect(408, 28, 40, 26, .2f);
-            c.Rect(410, 30, 36, 22, .25f);
-            c.Rect(408, 60, 40, 30, .2f);
-            c.Rect(410, 62, 36, 28, .25f);
-            c.Rect(403, 23, 2, 73, -1);
-            c.Ellipse(447, 58, 1.6f, 1.6f, .62f);
-            // Pengisi daya masih tertancap di stopkontak yang mati, kabelnya menjulur ke HP.
-            c.Rect(176, 58, 10, 12, .62f);
-            c.Rect(178, 64, 7, 9, .78f);
-            float[] cable = { 181, 73, 180, 96, 168, 106, 116, 116, 90, 138, 76, 168, 72, 186 };
-            for (int i = 0; i + 3 < cable.Length; i += 2) c.Line(cable[i], cable[i + 1], cable[i + 2], cable[i + 3], .17f);
+            KosArt.BuildRoom(c);
 
-            for (int y = 96; y < Height; y++)
-            {
-                float left = 14 - (y - 96) * .5f, right = 466 + (y - 96) * .5f;
-                for (int x = Math.Max(0, (int)left); x < Math.Min(Width, (int)right); x++)
-                    c.Data[y * Width + x] = .42f + (Mathf.PerlinNoise(x * .035f, y * .55f) - .5f) * .12f;
-            }
-            for (int k = 1; k < 7; k++)
-            {
-                float y = 96 + 174 * Mathf.Pow(k / 7f, 1.25f);
-                c.Line(14 - (y - 96) * .5f, y, 466 + (y - 96) * .5f, y, .3f);
-            }
-            c.Rect(14, 96, 452, 2, .3f);
-
-            // Kertas: baris YA/TIDAK di atas, bidang kosong di bawah untuk tulisan pensil pada babak berikutnya.
+            // Kertas Charlie Charlie: garis silang membagi empat kotak, YA dan TIDAK berseberangan secara diagonal.
             Fill(c, .27f, 174, 118, 310, 118, 326, 216, 158, 216);
             Fill(c, .9f, 172, 116, 308, 116, 324, 214, 156, 214);
             for (int y = 116; y < 215; y++)
                 for (int x = 156; x < 325; x++)
                     if (c.Data[y * Width + x] > .85f) c.Data[y * Width + x] = .9f + (Mathf.PerlinNoise(x * .21f, y * .21f) - .5f) * .05f;
-            for (int x = 172; x < 309; x++) c.Set(x, 136 + Mathf.RoundToInt((Mathf.PerlinNoise(x * .08f, 4) - .5f) * 1.6f), .34f);
-            for (int y = 120; y < 170; y++) c.Set(240 + Mathf.RoundToInt((Mathf.PerlinNoise(9, y * .08f) - .5f) * 1.6f), y, .34f);
-            c.Ellipse(Start.x, Start.y, 5, 3.5f, .34f);
-            c.Ellipse(Start.x, Start.y, 3.5f, 2.2f, .9f);
-            PixelFont.Draw(c, "YA", 193, 146, .16f, 2);
-            PixelFont.Draw(c, "TIDAK", 248, 146, .16f, 2);
+            for (int x = 172; x < 309; x++) c.Set(x, (int)Cross.y + Mathf.RoundToInt((Mathf.PerlinNoise(x * .08f, 4) - .5f) * 1.6f), .34f);
+            for (int y = 120; y < 211; y++) c.Set((int)Cross.x + Mathf.RoundToInt((Mathf.PerlinNoise(9, y * .08f) - .5f) * 1.6f), y, .34f);
+            PixelFont.Draw(c, "YA", 194, 131, .16f, 2);
+            PixelFont.Draw(c, "TIDAK", 247, 131, .16f, 2);
+            PixelFont.Draw(c, "TIDAK", 173, 175, .16f, 2);
+            PixelFont.Draw(c, "YA", 270, 175, .16f, 2);
 
             for (int i = 0; i < CandleBases.Length; i++)
             {
@@ -225,75 +300,189 @@ namespace JeiLangkung.Ritual
             canvas.Polygon(scratch, count, value);
         }
 
-        /// <summary>
-        /// Tangan memegang palang, jadi boneka berayun di sekitar palang itu. Untuk mencapai jawaban,
-        /// boneka sedikit turun lalu condong sehingga ujung pensil tiba di kata yang dituju.
-        /// </summary>
-        private static void PoseFor(Vector2 target, out Vector2 pivotTarget, out float angleTarget)
+        /// <summary>Ayu dan Dimas memegang kedua tangan boneka, jadi boneka berayun di sekitar garis tangan itu; rontaan entitas memiringkannya.</summary>
+        private void UpdateDoll(RitualFlow flow, float time, float deltaTime, bool banishing)
         {
-            float dx = target.x - Start.x;
-            angleTarget = Mathf.Asin(Mathf.Clamp(-.7f * dx / Reach, -.6f, .6f));
-            pivotTarget = target - new Vector2(-Reach * Mathf.Sin(angleTarget), Reach * Mathf.Cos(angleTarget));
-        }
-
-        private void UpdateDoll(RitualFlow flow, float time, float deltaTime)
-        {
+            doll = DollSprite.Get(DollStage(flow));
             if (flow.Answers.Count > answeredCount)
             {
                 answeredCount = flow.Answers.Count;
-                answeredAt = time;
                 eyesUntil = time + .9f;
             }
-            Vector2 target = restTip;
-            bool writing = false;
-            RitualStep step = flow.Step;
-            if (flow.Stage == RitualStage.Playing && step.kind == RitualStepKind.Question)
-            {
-                Vector2 word = step.answer == RitualAnswer.Ya ? YaWord : TidakWord;
-                Vector2 restPoint = word + new Vector2(0, -12);
-                if (flow.Phase == QuestionPhase.Waiting) target = Start;
-                else if (flow.Phase == QuestionPhase.Answering)
-                {
-                    target = Vector2.Lerp(Start, restPoint, flow.PencilTravel);
-                    target += new Vector2(Mathf.PerlinNoise(time * 7, 2) - .5f, Mathf.PerlinNoise(3, time * 7) - .5f) * 2;
-                    writing = true;
-                }
-                else
-                {
-                    // Pensil melingkari jawaban, lalu diam di atasnya.
-                    float loop = (time - answeredAt) / 1.2f;
-                    if (loop < 1)
-                    {
-                        float a = (loop * 2 - .5f) * Mathf.PI;
-                        target = word + new Vector2(Mathf.Cos(a) * 18, Mathf.Sin(a) * 10);
-                        writing = true;
-                    }
-                    else target = restPoint;
-                    restTip = restPoint;
-                }
-            }
-            PoseFor(target, out Vector2 pivotTarget, out float angleTarget);
+            float angleTarget = Mathf.Sin(time * 1.3f) * .03f;
+            float stare = flow.SignAge(RitualSign.DollStare);
+            // Tanda kecil: boneka tersentak dan matanya menyala sesaat.
+            if (stare >= 0 && stare < .85f) angleTarget = Mathf.Sin(stare * 38) * .16f * (1 - stare / .85f);
             if (flow.Grip != null)
             {
-                // Rontaan memutar boneka di sekitar palang yang digenggam.
-                angleTarget += flow.Grip.Strain * .38f;
-                if (!flow.Grip.Inside) angleTarget += (Mathf.PerlinNoise(time * 9, 1.7f) - .5f) * .24f;
+                angleTarget = flow.Grip.Strain * .38f;
+                if (!flow.Grip.Inside) angleTarget += (Mathf.PerlinNoise(time * 9, 1.7f) - .5f) * .16f;
             }
-            else if (!writing) angleTarget += Mathf.Sin(time * 1.3f) * .03f;
-            float follow = 1 - Mathf.Exp(-deltaTime * (writing ? 10 : 5));
-            pivot += (pivotTarget - pivot) * follow;
+            // Saat pensil menulis sendiri, boneka bergetar seolah ikut menggerakkannya.
+            bool writing = flow.Stage == RitualStage.Playing && flow.Step.kind == RitualStepKind.Write && flow.Phase == QuestionPhase.Answering;
+            if (writing || banishing) angleTarget += (Mathf.PerlinNoise(time * 14, 3.3f) - .5f) * (banishing ? .5f : .18f);
             angle += (angleTarget - angle) * (1 - Mathf.Exp(-deltaTime * 10));
             cos = Mathf.Cos(angle);
             sin = Mathf.Sin(angle);
-            tip = pivot + new Vector2(-Reach * sin, Reach * cos);
-            if (writing) Ink(tip);
-            inking = writing;
+            tip = Pivot + new Vector2(-Reach * sin, Reach * cos);
+            UpdateCharlie(flow, time, deltaTime, writing);
         }
 
-        private void Ink(Vector2 point)
+        /// <summary>
+        /// Pensil atas bertumpu di atas pensil bawah dan digerakkan pegas menuju sudut sasaran, sehingga geraknya punya
+        /// kelembaman: ragu dan bergetar, merayap pelan ke jawaban yang salah, berhenti, lalu berayun ke jawaban, sedikit
+        /// melewatinya, dan diam. Tanda PencilYa memutarnya ke YA tanpa pertanyaan.
+        /// </summary>
+        private void UpdateCharlie(RitualFlow flow, float time, float deltaTime, bool writing)
         {
-            if (inking) ink.Line(lastInk.x, lastInk.y, point.x, point.y, (byte)1);
-            lastInk = point;
+            RitualStep step = flow.Step;
+            bool asked = flow.Stage == RitualStage.Playing && step.kind == RitualStepKind.Question && flow.Phase != QuestionPhase.Waiting;
+            float pencilYa = flow.SignAge(RitualSign.PencilYa);
+            float target, stiffness = CreepStiffness;
+            if (pencilYa >= 0 && !asked)
+            {
+                if (!pencilYaStarted)
+                {
+                    pencilYaStarted = true;
+                    PlanTurn(YaAngle);
+                }
+                target = TravelTarget(Mathf.Clamp01(pencilYa / 2.2f), time, out stiffness);
+                if (pencilYa >= 2.2f) charlieRest = charlieFrom + charlieTurn;
+            }
+            else if (asked)
+            {
+                if (charlieQuestion != flow.StepIndex)
+                {
+                    charlieQuestion = flow.StepIndex;
+                    PlanTurn(step.answer == RitualAnswer.Ya ? YaAngle : TidakAngle);
+                }
+                target = TravelTarget(flow.PencilTravel, time, out stiffness);
+                if (flow.Phase == QuestionPhase.Answered) charlieRest = charlieFrom + charlieTurn;
+            }
+            else
+            {
+                // Diam di jawaban terakhir dengan getar sangat halus; bergetar kuat saat pensil di kertas menulis sendiri.
+                target = charlieRest + (Mathf.PerlinNoise(time * 1.3f, 2) - .5f) * .02f
+                         + (writing ? (Mathf.PerlinNoise(time * 18, 8) - .5f) * .12f : 0);
+            }
+            Spring(target, stiffness, deltaTime);
+        }
+
+        /// <summary>Rencana putaran pensil atas dari posisinya sekarang ke jawaban.</summary>
+        private void PlanTurn(float target)
+        {
+            charlieFrom = charlieRest;
+            // Pensil simetris, jadi putaran setengah lingkaran menunjuk kotak yang sama; ambil putaran terpendek.
+            charlieTurn = Mathf.Repeat(target - charlieFrom + Mathf.PI / 2, Mathf.PI) - Mathf.PI / 2;
+            // Jawaban sama dengan posisi pensil sekarang: pensil tetap berputar setengah lingkaran supaya terlihat menjawab.
+            if (Mathf.Abs(charlieTurn) < .1f) charlieTurn = Mathf.PI;
+        }
+
+        /// <summary>
+        /// Sudut sasaran sepanjang perjalanan jawaban (0 sampai 1). Jawaban yang salah berada seperempat putaran dari jawaban;
+        /// pensil hanya merayap sebagian ke sana, seolah ada yang menahan, lalu berbalik.
+        /// </summary>
+        private float TravelTarget(float travel, float time, out float stiffness)
+        {
+            float answer = charlieFrom + charlieTurn;
+            float wrong = answer + (charlieTurn < 0 ? 1 : -1) * Mathf.PI / 2;
+            float creepEnd = Mathf.Lerp(charlieFrom, wrong, .55f);
+            float tremble = (Mathf.PerlinNoise(time * 9, 4) - .5f) * .09f;
+            stiffness = CreepStiffness;
+            if (travel < .18f) return charlieFrom + tremble;
+            if (travel < .5f) return Mathf.Lerp(charlieFrom, creepEnd, Mathf.SmoothStep(0, 1, (travel - .18f) / .32f)) + tremble * .6f;
+            if (travel < .6f) return creepEnd + tremble;
+            stiffness = SwingStiffness;
+            return Mathf.Lerp(creepEnd, answer, Mathf.SmoothStep(0, 1, Mathf.Clamp01((travel - .6f) / .14f)));
+        }
+
+        /// <summary>
+        /// Pegas teredam menuju sudut sasaran, dihitung dalam langkah kecil supaya stabil pada frame yang tersendat.
+        /// Tanpa waktu berjalan (pratinjau satu frame), pensil langsung berada di sasaran.
+        /// </summary>
+        private void Spring(float target, float stiffness, float deltaTime)
+        {
+            if (deltaTime <= 0)
+            {
+                charlieAngle = target;
+                charlieVelocity = 0;
+                return;
+            }
+            float damping = 2 * Damping * Mathf.Sqrt(stiffness);
+            int steps = Mathf.CeilToInt(Mathf.Min(deltaTime, .1f) / (1 / 240f));
+            float h = Mathf.Min(deltaTime, .1f) / steps;
+            for (int i = 0; i < steps; i++)
+            {
+                charlieVelocity += (stiffness * (target - charlieAngle) - damping * charlieVelocity) * h;
+                charlieAngle += charlieVelocity * h;
+            }
+        }
+
+        /// <summary>
+        /// Tulisan pensil di bawah kotak YA/TIDAK, huruf demi huruf, dengan garis tidak rata seperti ditulis tangan yang gemetar.
+        /// Saat diusir kasar, TINGGAL tertulis cepat selama pembukaan akhir.
+        /// </summary>
+        private void DrawPaperText(RitualFlow flow, RitualView view, bool banishing)
+        {
+            string text = flow.PaperText;
+            if (string.IsNullOrEmpty(text)) return;
+            int shown = flow.PaperShown;
+            if (flow.Stage == RitualStage.Banished)
+                shown = banishing ? Mathf.Clamp(Mathf.FloorToInt(Mathf.Max(0, view.OutSeconds) / (BanishPreroll * .7f) * text.Length), 0, text.Length) : text.Length;
+            int scale = text.Length <= 8 ? 2 : 1;
+            int width = PixelFont.Measure(text, scale), x = 240 - width / 2;
+            for (int i = 0; i < shown && i < text.Length; i++)
+            {
+                int y = WriteTop + Mathf.RoundToInt((Mathf.PerlinNoise(i * .9f, 2.4f) - .5f) * 3) - (scale - 1) * 3;
+                string letter = text[i].ToString();
+                PixelFont.Draw(work, letter, x + i * PixelFont.Advance * scale, y, .1f, scale);
+                if (scale == 1) PixelFont.Draw(work, letter, x + i * PixelFont.Advance + 1, y, .1f, 1);
+            }
+        }
+
+        /// <summary>Dua pensil bersilang di titik tengah kertas: pensil bawah diam di garis mendatar, pensil atas bertumpu di atasnya.</summary>
+        private void DrawCharliePencils()
+        {
+            Pencil(Cross + new Vector2(1, 1), Mathf.PI / 2, .22f, true);
+            Pencil(Cross, Mathf.PI / 2, 0, false);
+            // Pensil atas sedikit terangkat saat berputar cepat: bayangannya menjauh dari pensil.
+            float lift = Mathf.Min(2.5f, Mathf.Abs(charlieVelocity) * .8f);
+            Pencil(Cross + new Vector2(1 + lift * .5f, 2 + lift), charlieAngle, .22f, true);
+            Pencil(Cross + new Vector2(0, -1 - lift * .4f), charlieAngle, 0, false);
+        }
+
+        /// <summary>Pensil di bidang kertas; dengan shadow, hanya bayangan gelapnya yang digambar.</summary>
+        private void Pencil(Vector2 center, float angle, float shade, bool shadow)
+        {
+            var along = new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle) * Foreshorten);
+            float half = PencilHalf * along.magnitude;
+            along.Normalize();
+            Vector2 tipEnd = center + along * half, tail = center - along * half;
+            if (shadow)
+            {
+                work.Line(tail.x, tail.y, tipEnd.x, tipEnd.y, shade, 5);
+                return;
+            }
+            Vector2 side = new Vector2(-along.y, along.x);
+            Vector2 cone = tipEnd - along * 9, eraser = tail + along * 5, ferrule = tail + along * 8;
+            // Garis tepi gelap supaya pensil terbaca di atas kertas putih, termasuk saat cahaya lilin redup.
+            work.Line(tail.x - along.x, tail.y - along.y, cone.x, cone.y, .1f, 6);
+            Triangle(cone + side * 3.2f, cone - side * 3.2f, tipEnd + along * 1.5f, .1f);
+            work.Line(ferrule.x, ferrule.y, cone.x, cone.y, .66f, 4);
+            work.Line(ferrule.x + side.x, ferrule.y + side.y, cone.x + side.x, cone.y + side.y, .9f);
+            work.Line(tail.x, tail.y, eraser.x, eraser.y, .42f, 4);
+            work.Line(eraser.x, eraser.y, ferrule.x, ferrule.y, .94f, 4);
+            Triangle(cone + side * 2, cone - side * 2, tipEnd, .86f);
+            Vector2 lead = tipEnd - along * 3;
+            work.Line(lead.x, lead.y, tipEnd.x, tipEnd.y, .08f, 2);
+        }
+
+        private void Triangle(Vector2 a, Vector2 b, Vector2 c, float value)
+        {
+            scratch[0] = a;
+            scratch[1] = b;
+            scratch[2] = c;
+            work.Polygon(scratch, 3, value);
         }
 
         private Vector2 Local(float x, float y)
@@ -303,61 +492,41 @@ namespace JeiLangkung.Ritual
             return new Vector2(tip.x + x * cos - y * sin, tip.y + x * sin + y * cos);
         }
 
-        /// <summary>Bagian boneka dengan kontur gelap satu piksel supaya kain putih tetap terbaca di atas kertas putih.</summary>
-        private void Part(float[] shape, float value, bool outline = true)
-        {
-            int count = shape.Length / 2;
-            if (outline)
-                for (int side = 0; side < 4; side++)
-                {
-                    Vector2 offset = side == 0 ? Vector2.left : side == 1 ? Vector2.right : side == 2 ? Vector2.up : Vector2.down;
-                    for (int i = 0; i < count; i++) scratch[i] = Local(shape[i * 2], shape[i * 2 + 1]) + offset;
-                    work.Polygon(scratch, count, .14f);
-                }
-            for (int i = 0; i < count; i++) scratch[i] = Local(shape[i * 2], shape[i * 2 + 1]);
-            work.Polygon(scratch, count, value);
-        }
+        /// <summary>Nilai gambar boneka; saat menulis siluet, semua bagian bernilai 1.</summary>
+        private float V(float value) => silhouette ? 1 : value;
 
-        private void LocalLine(float x0, float y0, float x1, float y1, float value, float thickness = 1)
-        {
-            Vector2 a = Local(x0, y0), b = Local(x1, y1);
-            work.Line(a.x, a.y, b.x, b.y, value, thickness);
-        }
+        /// <summary>Titik pada gambar sumber boneka ke layar, mengikuti ayunan boneka.</summary>
+        private Vector2 SpritePoint(Vector2 source) =>
+            Local((source.x - DollSprite.Face.x) * DollPixel, FaceY + (source.y - DollSprite.Face.y) * DollPixel);
 
+        /// <summary>
+        /// Boneka dan lengan Ayu serta Dimas yang memegang kedua tangannya. Digambar dua kali: sebagai siluet penghalang cahaya
+        /// (untuk bayangan di dinding) lalu sebagai gambar biasa. Raka adalah sudut pandang kamera.
+        /// </summary>
         private void DrawDoll()
         {
-            Vector2 ayu = Local(-35, -56), dimas = Local(35, -56), raka = Local(0, -36);
-            Arm(new Vector2(-30, 96), ayu, 18, 14, 9, .7f);
-            Arm(new Vector2(510, 96), dimas, 18, 14, 9, .26f);
-            Part(PencilBody, .64f);
-            Part(PencilTip, .2f, false);
-            LocalLine(-2, -15, 2, -16, .92f);
-            LocalLine(-2, -17, 2, -18, .92f);
-            Part(Stick, .36f, false);
-            LocalLine(-36, -56, 36, -56, .14f, 5);
-            LocalLine(-36, -56, 36, -56, .42f, 3);
-            Part(Cloth, .82f);
-            LocalLine(-15, -50, -12, -24, .6f);
-            LocalLine(15, -50, 12, -24, .6f);
-            LocalLine(-2, -60, 0, -24, .66f);
-            LocalLine(-18, -23, 18, -23, .62f);
-            LocalLine(-10, -63, 10, -63, .5f, 2);
-            Part(Neck, .36f);
-            Part(Head, .5f);
-            // Serat batok kelapa dan pinggir yang tertimpa cahaya lilin.
-            for (int i = 0; i < 10; i++) LocalLine(-11 + i * 2.4f, -89 + (i % 3), -10 + i * 2.4f, -87 + (i % 3), .38f);
-            LocalLine(-12, -86, -9, -91, .64f);
-            LocalLine(-9, -91, 2, -92, .64f);
-            // Wajah kapur pada batok kelapa.
-            LocalLine(-8, -82, -3, -81, .96f);
-            LocalLine(3, -81, 8, -82, .96f);
-            LocalLine(-5, -74, -2, -75, .96f);
-            LocalLine(-2, -75, 2, -74, .96f);
-            LocalLine(2, -74, 5, -75, .96f);
+            target = occluder;
+            silhouette = true;
+            DrawDollParts();
+            target = work;
+            silhouette = false;
+            DrawDollParts();
+        }
+
+        private void DrawDollParts()
+        {
+            Vector2 ayu = SpritePoint(DollSprite.LeftHand), dimas = SpritePoint(DollSprite.RightHand);
+            // Lengan tidak ikut membentuk bayangan dinding: bayangannya akan menutup seluruh dinding tengah
+            // sehingga bayangan boneka dan bayangan keempat tidak terbaca.
+            if (!silhouette)
+            {
+                Arm(AyuHead + new Vector2(28, 33), ayu, 9, 10, 8, AyuShirt);
+                Arm(DimasHead + new Vector2(-28, 35), dimas, 9, 10, 8, DimasShirt);
+            }
+            doll.Draw(target, Local(0, FaceY), DollPixel * DollScale, cos, sin, 1, silhouette);
+            if (silhouette) return;
             Hand(ayu, .58f);
             Hand(dimas, .56f);
-            Arm(new Vector2(480, 220), raka, 14, 22, 12, .17f);
-            Hand(raka, .62f);
         }
 
         /// <summary>Lengan dua ruas; siku jatuh ke bawah layar supaya terbaca sebagai lengan, bukan papan.</summary>
@@ -369,15 +538,19 @@ namespace JeiLangkung.Ritual
             float middle = (startWidth + endWidth) / 2;
             Vector2 toElbow = (elbow - hand).normalized;
             Vector2 wrist = hand + toElbow * 4, cuff = hand + toElbow * 6;
-            work.Quad(shoulder.x, shoulder.y, elbow.x, elbow.y, startWidth, middle, value);
-            work.Ellipse(elbow.x, elbow.y, middle / 2, middle / 2, value);
-            work.Quad(elbow.x, elbow.y, wrist.x, wrist.y, middle, endWidth, value);
-            work.Quad(cuff.x, cuff.y, wrist.x, wrist.y, endWidth + 1, endWidth + 1, value * .75f);
+            // Kontur gelap di bawah lengan supaya tetap terbaca di depan dinding yang sama gelapnya.
+            target.Quad(shoulder.x, shoulder.y, elbow.x, elbow.y, startWidth + 2, middle + 2, V(.03f));
+            target.Quad(elbow.x, elbow.y, wrist.x, wrist.y, middle + 2, endWidth + 2, V(.03f));
+            target.Quad(shoulder.x, shoulder.y, elbow.x, elbow.y, startWidth, middle, V(value));
+            target.Ellipse(elbow.x, elbow.y, middle / 2, middle / 2, V(value));
+            target.Quad(elbow.x, elbow.y, wrist.x, wrist.y, middle, endWidth, V(value));
+            target.Quad(cuff.x, cuff.y, wrist.x, wrist.y, endWidth + 1, endWidth + 1, V(value * .75f));
         }
 
         private void Hand(Vector2 at, float value)
         {
-            work.Ellipse(at.x, at.y, 5.5f, 4.5f, value);
+            target.Ellipse(at.x, at.y, 5.5f, 4.5f, V(value));
+            if (silhouette) return;
             Vector2 across = new Vector2(cos, sin), down = new Vector2(-sin, cos);
             for (int i = -1; i <= 2; i++)
             {
@@ -423,8 +596,10 @@ namespace JeiLangkung.Ritual
             work.Ellipse(x, top, 4.5f, 1.2f, .45f);
         }
 
+        /// <summary>HP bergetar sesaat saat tanda PhoneBuzz, dan layarnya tetap menyala selama Raka membaca chat.</summary>
         private static float Buzz(RitualFlow flow)
         {
+            if (flow.Stage == RitualStage.Playing && flow.Step.kind == RitualStepKind.Phone) return .6f;
             float age = flow.SignAge(RitualSign.PhoneBuzz);
             if (age < 0 || age > 2.4f) return 0;
             return Mathf.Repeat(age, .6f) < .4f ? 1 : .35f;
@@ -465,81 +640,80 @@ namespace JeiLangkung.Ritual
             canvas.Polygon(scratch, 4, value);
         }
 
-        private void UpdateIntensity(RitualFlow flow, float time, bool reducedFlicker, bool dark)
+        private void UpdateIntensity(RitualFlow flow, float time, bool reducedFlicker, bool dark, bool banishing)
         {
+            float gustAge = flow.SignAge(RitualSign.Gust);
+            float gust = gustAge >= 0 && gustAge < 2.6f ? 1 - .6f * Mathf.Sin(gustAge / 2.6f * Mathf.PI) : 1;
+            if (banishing) gust = .55f + .3f * Mathf.PerlinNoise(time * 11, 2);
             for (int i = 0; i < intensity.Length; i++)
             {
                 int order = flow.OrderOf(i);
                 float wax = order < 0 ? 0 : flow.Candles.Wax(order);
-                if (dark || order < 0 || wax <= 0) { intensity[i] = 0; continue; }
+                if (dark || flow.CandlesBlown || order < 0 || wax <= 0) { intensity[i] = 0; continue; }
                 float amplitude = reducedFlicker ? .05f : .2f, level = 1;
                 // Lilin yang hampir habis meredup dan berkedip lebih keras sebagai peringatan.
                 if (wax < .2f) { level = .45f + .55f * wax / .2f; amplitude *= 2; }
-                intensity[i] = level * (1 - amplitude * Mathf.PerlinNoise(time * 6.5f + i * 7.3f, i * 3.1f));
+                intensity[i] = level * gust * (1 - amplitude * Mathf.PerlinNoise(time * 6.5f + i * 7.3f, i * 3.1f));
             }
         }
 
-        private void Shade(float ambient, float phone)
+        /// <summary>
+        /// Bayangan keempat: muncul perlahan, lehernya makin panjang selama malam, dan lengannya menjulur ke bayangan boneka.
+        /// Hanya ada saat lampu padam; listrik yang kembali menghapusnya.
+        /// </summary>
+        private void DrawPhantom(RitualFlow flow, float time, float lamp)
         {
-            float[] a = work.Data, l0 = candleLight[0], l1 = candleLight[1], l2 = candleLight[2], l3 = candleLight[3];
-            byte[] k = ink.Data;
+            phantomHead = new Vector2(float.NaN, float.NaN);
+            float age = flow.SignAge(RitualSign.FourthShadow);
+            if (age < 0 || lamp >= .5f || flow.Stage == RitualStage.Complete) return;
+            float reachAge = flow.SignAge(RitualSign.ShadowReach);
+            float reach = reachAge < 0 ? 0 : Mathf.SmoothStep(0, 1, Mathf.Clamp01(reachAge / 5));
+            float grow = Mathf.Clamp01(age / 50) + (flow.ChapterNumber >= 3 ? .5f : 0);
+            phantomHead = KosArt.DrawPhantom(phantom, PhantomFoot, time, Mathf.Clamp01(grow), reach, Mathf.Clamp01(age / 3));
+        }
+
+        /// <summary>Bayangan keempat sesekali membuka mata: dua titik merah di kepala bayangan, makin sering saat lengannya menjulur.</summary>
+        private void DrawPhantomEyes(RitualFlow flow, float time)
+        {
+            float age = flow.SignAge(RitualSign.FourthShadow);
+            if (float.IsNaN(phantomHead.x) || age < 6 || !AnyCandle()) return;
+            bool reaching = flow.SignAge(RitualSign.ShadowReach) >= 0;
+            if (Mathf.Repeat(time, reaching ? 3.5f : 7) > (reaching ? 1.6f : 1.2f)) return;
+            int x = Mathf.RoundToInt(phantomHead.x), y = Mathf.RoundToInt(phantomHead.y);
+            frame.Set(x - 2, y, EyeRed);
+            frame.Set(x + 2, y, EyeRed);
+        }
+
+        private void Shade(float ambient, float phone, float lamp = 0)
+        {
+            float[] a = work.Data, l0 = candleLight[0], l1 = candleLight[1], l2 = candleLight[2], l3 = candleLight[3], lb = lampLight, s = shadow, v = KosArt.Vignette;
             Color32[] f = frame.Data;
             float i0 = intensity[0], i1 = intensity[1], i2 = intensity[2], i3 = intensity[3];
             for (int y = StripHeight; y < PanelTop; y++)
             {
-                int row = y * Width, bayer = (y & 3) * 4;
+                int row = y * Width;
                 for (int x = 0; x < Width; x++)
                 {
                     int i = row + x;
-                    float light = ambient + i0 * l0[i] + i1 * l1[i] + i2 * l2[i] + i3 * l3[i] + phone * phoneLight[i];
-                    float value = (k[i] != 0 && a[i] > .85f ? .16f : a[i]) * light;
-                    int level = (int)(value * 3 + Bayer[bayer + (x & 3)]);
-                    f[i] = Greys[level < 0 ? 0 : level > 3 ? 3 : level];
+                    float candles = (i0 * l0[i] + i1 * l1[i] + i2 * l2[i] + i3 * l3[i]) * s[i] * CandleExposure;
+                    float light = ambient + candles + phone * phoneLight[i] + lamp * lb[i];
+                    f[i] = Greys[Level(a[i] * light * v[i], x, y)];
                 }
             }
         }
 
-        private void DrawWindow(RitualFlow flow, float time, bool dark)
+        private void DrawFlames(RitualFlow flow, float time, bool banishing)
         {
-            for (int y = (int)Glass.yMin; y < (int)Glass.yMax; y++)
-                for (int x = (int)Glass.xMin; x < (int)Glass.xMax; x++)
-                {
-                    if (albedo.Data[y * Width + x] != 0) continue;
-                    // Langit malam dengan cahaya kilang di cakrawala: kota minyak tetap terang, Km 15 gelap.
-                    bool glow = y >= 69 || (y >= 64 && ((x + y) & 1) == 0) || (y >= 59 && ((x + y) & 3) == 0);
-                    frame.Data[y * Width + x] = glow && !dark ? Dark : Black;
-                }
-            if (dark) return;
-            Fill(frame, Black, 35, 77, 35, 70, 44, 65, 53, 70, 58, 70, 58, 67, 70, 67, 70, 71, 76, 77);
-            Fill(frame, Black, 79, 77, 79, 69, 88, 63, 97, 69, 97, 77);
-            frame.Rect(108, 53, 2, 24, Black);
-            frame.Rect(113, 62, 2, 15, Black);
-            frame.Set(101, 67, PixelPalette.Light);
-            frame.Set(116, 65, PixelPalette.Light);
-            frame.Set(104, 72, PixelPalette.Light);
-            int flare = Mathf.FloorToInt(Mathf.PerlinNoise(time * 5, 8) * 3);
-            frame.Rect(108, 51 - flare, 2, flare + 2, White);
-            frame.Set(108 + (flare & 1), 50 - flare, PixelPalette.Light);
-            float age = flow.SignAge(RitualSign.WindowShadow);
-            if (age >= 0 && age < 2.2f)
-            {
-                float x = Mathf.Lerp(126, 22, age / 2.2f);
-                frame.Ellipse(x, 55, 5, 6, Black);
-                frame.Rect((int)x - 2, 60, 4, 7, Black);
-                Fill(frame, Black, x - 11, 77, x - 8, 67, x + 8, 67, x + 11, 77);
-            }
-        }
-
-        private void DrawFlames(RitualFlow flow, float time)
-        {
-            float leanAge = flow.SignAge(RitualSign.FlameLean);
+            float leanAge = flow.SignAge(RitualSign.FlameLean), gustAge = flow.SignAge(RitualSign.Gust);
             float lean = leanAge >= 0 && leanAge < 4 ? Mathf.Sin(Mathf.Clamp01(leanAge / 4) * Mathf.PI) * 3 : 0;
+            if (gustAge >= 0 && gustAge < 2.6f) lean += Mathf.Sin(gustAge / 2.6f * Mathf.PI) * 5;
+            if (banishing) lean += 4 + Mathf.Sin(time * 9) * 2;
             for (int i = 0; i < CandleBases.Length; i++)
             {
                 if (intensity[i] <= 0) continue;
                 float wax = flow.Candles.Wax(flow.OrderOf(i));
                 Vector2 top = CandleTop(i, wax);
-                bool weak = wax < .2f;
+                bool weak = wax < .2f || intensity[i] < .5f;
                 int x = (int)top.x, y = (int)top.y - 2;
                 int height = (IsFront(i) ? 6 : 5) - (weak ? 2 : 0) + (Mathf.PerlinNoise(time * 9, i) > .62f ? 1 : 0);
                 float sway = (Mathf.PerlinNoise(time * 4, i * 5.1f) - .5f) * 2;
@@ -559,10 +733,10 @@ namespace JeiLangkung.Ritual
             for (int i = 0; i < CandleBases.Length; i++)
             {
                 int order = flow.OrderOf(i);
-                bool burned = order >= 0 && (flow.Candles.Wax(order) <= 0 || flow.Stage == RitualStage.CandlesOut);
+                bool burned = order >= 0 && (flow.Candles.Wax(order) <= 0 || flow.CandlesBlown || flow.Stage == RitualStage.CandlesOut);
                 if (!burned) { smokeStart[i] = -1; continue; }
                 if (smokeStart[i] < 0) smokeStart[i] = time;
-                Vector2 top = CandleTop(i, 0);
+                Vector2 top = CandleTop(i, flow.CandlesBlown ? flow.Candles.Wax(order) : 0);
                 for (int p = 0; p < 6; p++)
                 {
                     float age = time - smokeStart[i] - p * .45f;
@@ -575,58 +749,166 @@ namespace JeiLangkung.Ritual
 
         private void DrawDollEyes()
         {
-            Vector2 left = Local(-5.5f, -81.5f), right = Local(5.5f, -81.5f);
+            Vector2 left = SpritePoint(doll.LeftEye), right = SpritePoint(doll.RightEye);
             frame.Rect((int)left.x - 1, (int)left.y, 3, 2, EyeRed);
             frame.Rect((int)right.x - 1, (int)right.y, 3, 2, EyeRed);
         }
 
-        private void DrawEyes(RitualView view)
+        /// <summary>Sepasang mata merah di gelap celah pintu yang terbuka.</summary>
+        private void DrawDoorEyes()
         {
-            float t = view.OutSeconds - 1.2f;
-            if (t < 0) return;
-            if (view.ReducedFlicker && t < .3f) return;
-            bool burst = !view.ReducedFlicker && t < .45f;
-            int scale = burst ? 3 : 2;
-            int ox = burst ? Mathf.RoundToInt(Mathf.Sin(t * 90) * 3) : 0, oy = burst ? Mathf.RoundToInt(Mathf.Cos(t * 70) * 2) : 0;
-            int y = 104 + oy;
-            for (int row = -30; row < 52; row++)
-                for (int col = -24; col <= 24; col++)
-                    if ((col * col) / 576f + (row * row) / (row < 0 ? 900f : 4900f) < 1 && ((row + col) % 3 == 0))
-                        frame.Set(240 + ox + col, y + row, Dark);
-            frame.Rect(240 + ox - 6 * scale, y, 4 * scale, 2 * scale, EyeRed);
-            frame.Rect(240 + ox + 2 * scale, y, 4 * scale, 2 * scale, EyeRed);
+            int x = KosArt.DoorGap + 2;
+            frame.Rect(x, 44, 2, 1, EyeRed);
+            frame.Rect(x + 5, 44, 2, 1, EyeRed);
         }
 
         private void DrawStrip(RitualFlow flow)
         {
             frame.Rect(0, 0, Width, StripHeight, Black);
+            if (flow.LitCount == 0 && flow.Stage == RitualStage.Playing) return;
             for (int order = 0; order < RitualFlow.CandleCount; order++)
             {
                 int x = 418 + order * 15;
                 frame.Rect(x, 4, 12, 4, Dark);
                 float wax = order < flow.LitCount ? flow.Candles.Wax(order) : 0;
-                if (order < flow.LitCount && flow.Stage != RitualStage.CandlesOut)
+                if (order < flow.LitCount && flow.Stage != RitualStage.CandlesOut && !flow.CandlesBlown)
                     frame.Rect(x, 4, Mathf.CeilToInt(12 * wax), 4, wax < .2f ? PixelPalette.Light : White);
             }
         }
 
-        private void DrawBar(GripBar grip, float time)
+        /// <summary>
+        /// Bar mendatar: genggaman (kurung putih) digeser kiri-kanan mengikuti kepala boneka. Panah di atas bar berkedip
+        /// menandai arah rontaan berikutnya. Panah di kedua ujung menyala sesuai arah yang ditekan; garis bawah adalah kemajuan.
+        /// </summary>
+        private void DrawBar(GripBar grip, float time, float steer)
         {
-            int x = (int)BarX, y = (int)BarY, h = (int)BarHeight;
-            frame.Rect(x - 2, y - 2, 18, h + 4, PixelPalette.Light);
-            frame.Rect(x, y, 14, h, Black);
-            int zoneTop = y + Mathf.RoundToInt((1 - grip.Zone - grip.ZoneSize) * h), zoneHeight = Mathf.RoundToInt(grip.ZoneSize * h);
-            if (grip.Inside) frame.Rect(x + 1, zoneTop, 12, zoneHeight, PixelPalette.Light);
-            else frame.Checker(x + 1, zoneTop, 12, zoneHeight, Dark, Black);
+            const int w = BarRight - BarLeft, h = BarBottom - BarTop;
+            frame.Rect(BarLeft - 15, BarTop - 2, w + 30, h + 4, PixelPalette.Light);
+            frame.Rect(BarLeft - 13, BarTop, w + 26, h, Black);
+            frame.Rect(BarLeft - 1, BarTop, 1, h, Dark);
+            frame.Rect(BarRight, BarTop, 1, h, Dark);
+            int zoneX = BarLeft + Mathf.RoundToInt(grip.ZoneLeft * w), zoneW = Mathf.RoundToInt(grip.ZoneSize * w);
+            if (grip.Inside) frame.Rect(zoneX, BarTop + 1, zoneW, h - 2, PixelPalette.Light);
+            else frame.Checker(zoneX, BarTop + 1, zoneW, h - 2, Dark, Black);
+            frame.Rect(zoneX - 1, BarTop - 1, 2, h + 2, White);
+            frame.Rect(zoneX + zoneW - 1, BarTop - 1, 2, h + 2, White);
+            if (grip.Warning && Mathf.Repeat(time * 7, 1) < .65f)
+            {
+                int tx = BarLeft + Mathf.RoundToInt(grip.Target * w);
+                frame.Rect(tx - 3, BarTop - 7, 7, 1, White);
+                frame.Rect(tx - 2, BarTop - 6, 5, 1, White);
+                frame.Rect(tx - 1, BarTop - 5, 3, 1, White);
+                frame.Rect(tx, BarTop - 4, 1, 1, White);
+            }
             int jitter = grip.Inside ? 0 : (Mathf.Repeat(time * 24, 1) < .5f ? -1 : 1);
-            float my = y + (1 - grip.Marker) * h;
-            frame.Ellipse(x + 7 + jitter, my, 5, 4, White);
-            frame.Rect(x + 4 + jitter, (int)my - 1, 2, 1, Black);
-            frame.Rect(x + 8 + jitter, (int)my - 1, 2, 1, Black);
-            frame.Rect(x + 18, y - 2, 8, h + 4, PixelPalette.Light);
-            frame.Rect(x + 20, y, 4, h, Black);
-            int fill = Mathf.RoundToInt(grip.Progress * h);
-            frame.Rect(x + 20, y + h - fill, 4, fill, White);
+            float mx = BarLeft + grip.Marker * w + jitter, my = BarTop + h / 2f;
+            frame.Ellipse(mx, my, 4.5f, 3.6f, White);
+            frame.Rect((int)mx - 2, (int)my - 1, 1, 1, Black);
+            frame.Rect((int)mx + 1, (int)my - 1, 1, 1, Black);
+            Arrow(BarLeft - 8, -1, steer < -.1f);
+            Arrow(BarRight + 7, 1, steer > .1f);
+            frame.Rect(BarLeft, BarBottom + 3, w, 3, Dark);
+            frame.Rect(BarLeft, BarBottom + 3, Mathf.RoundToInt(grip.Progress * w), 3, White);
+        }
+
+        private void Arrow(int x, int direction, bool active)
+        {
+            Color32 value = active ? White : Dark;
+            int mid = BarTop + (BarBottom - BarTop) / 2;
+            for (int r = -3; r <= 3; r++)
+            {
+                int length = 4 - Math.Abs(r);
+                // Ujung runcing menghadap arah panah: kiri untuk panah kiri, kanan untuk panah kanan.
+                frame.Rect(direction < 0 ? x + 2 - length : x - 1, mid + r, length, 1, value);
+            }
+        }
+
+        /// <summary>Terang lampu kamar saat listrik kembali: gelap sesaat, berkedip seperti listrik yang baru kembali, lalu menyala tetap.</summary>
+        public static float LampLevel(float seconds, bool reducedFlicker)
+        {
+            if (seconds < LampDelay) return 0;
+            float t = seconds - LampDelay;
+            if (t >= LampFlicker) return 1;
+            if (reducedFlicker) return Mathf.SmoothStep(0, 1, t / LampFlicker);
+            return t < .1f || (t > .32f && t < .4f) || t > .62f ? 1 : 0;
+        }
+
+        /// <summary>Terang lampu dari keadaan alur: menyala berkedip saat listrik kembali, padam berkedip saat listrik putus lagi.</summary>
+        public static float LampLevel(RitualFlow flow, bool reducedFlicker)
+        {
+            if (flow.LampAge < 0) return flow.Lamp ? 1 : 0;
+            float on = LampLevel(flow.LampAge, reducedFlicker);
+            return flow.Lamp ? on : 1 - on;
+        }
+
+        /// <summary>
+        /// Boneka dari dekat saat Raka mencabut jarum. Terang boneka mengikuti nyala lilin yang tersisa.
+        /// Jarum ikut bergerak bersama pose, termasuk saat jumpscare ringan.
+        /// </summary>
+        private void RenderCloseUp(RitualFlow flow, float time, RitualView view)
+        {
+            NeedleBoard board = flow.Needles;
+            UpdateIntensity(flow, time, view.ReducedFlicker, false, false);
+            float sum = 0;
+            int lit = 0;
+            for (int i = 0; i < intensity.Length; i++) if (intensity[i] > 0) { sum += intensity[i]; lit++; }
+            float light = lit == 0 ? .3f : .45f + .55f * sum / lit;
+            scare.RenderCloseUp(frame, time, board.ScareAge, board.Scared, light, view.ReducedFlicker);
+            DrawNeedles(board, view.SelectedNeedle, time);
+            DrawStrip(flow);
+            frame.Rect(0, PanelTop, Width, Height - PanelTop, Black);
+            DrawNeedleCount(board);
+            if (view.Paused) Dim(frame);
+            Upload();
+        }
+
+        /// <summary>Titik ujung jarum pada pose dekat yang diam, untuk memilih jarum dengan mouse.</summary>
+        internal static Vector2 NeedleHeadAtRest(int needle, out Vector2 entry)
+        {
+            Vector3 n = NeedleLayout.Points[needle];
+            entry = JumpscareRenderer.CloseUpRest(n.x, n.y);
+            return entry + new Vector2(Mathf.Cos(n.z), Mathf.Sin(n.z)) * NeedleLayout.Visible;
+        }
+
+        private void DrawNeedles(NeedleBoard board, int selected, float time)
+        {
+            float tilt = scare.Tilt;
+            for (int i = 0; i < NeedleBoard.Count; i++)
+            {
+                Vector3 n = NeedleLayout.Points[i];
+                Vector2 entry = scare.DollScreen(n.x, n.y);
+                if (board.IsRemoved(i))
+                {
+                    frame.Rect((int)entry.x, (int)entry.y, 2, 2, Black);
+                    continue;
+                }
+                var along = new Vector2(Mathf.Cos(n.z + tilt), Mathf.Sin(n.z + tilt));
+                var side = new Vector2(-along.y, along.x);
+                float pull = board.Pull(i);
+                // Jarum yang sedang ditarik bergetar sedikit, seperti tertahan badan boneka.
+                float shake = board.Active == i ? (Mathf.Repeat(time * 36, 1) < .5f ? .7f : -.7f) : 0;
+                Vector2 head = entry + along * (NeedleLayout.Visible + pull * NeedleLayout.Travel) + side * shake;
+                frame.Line(entry.x + 1, entry.y + 1, head.x + 1, head.y + 1, Black);
+                frame.Line(entry.x, entry.y, head.x, head.y, White);
+                frame.Rect((int)head.x - 2, (int)head.y - 2, 4, 4, Black);
+                frame.Rect((int)head.x - 1, (int)head.y - 1, 2, 2, White);
+                if (i != selected || Mathf.Repeat(time * 3, 1) > .75f) continue;
+                int x = (int)head.x, y = (int)head.y;
+                Corner(x - 5, y - 5, 1, 1);
+                Corner(x + 5, y - 5, -1, 1);
+                Corner(x - 5, y + 5, 1, -1);
+                Corner(x + 5, y + 5, -1, -1);
+            }
+        }
+
+        /// <summary>Sepuluh tanda kecil di strip atas: terisi untuk jarum yang sudah tercabut.</summary>
+        private void DrawNeedleCount(NeedleBoard board)
+        {
+            for (int i = 0; i < NeedleBoard.Count; i++)
+            {
+                int x = 8 + i * 6;
+                frame.Rect(x, 4, 3, 5, i < board.Removed ? White : Dark);
+            }
         }
 
         private void DrawCandleFocus(RitualFlow flow, int hovered)
